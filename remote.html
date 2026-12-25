@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#14213d">
+<title>教室助手｜手機遙控</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#172337;--panel2:#1e2e45;--line:#31435d;--muted:#a8b7cb;--text:#f8fafc;--blue:#3b82f6;--green:#16a34a;--red:#dc2626;--amber:#d97706}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Microsoft JhengHei",sans-serif}body{padding:12px 12px 90px;max-width:760px;margin:0 auto}button,input{font:inherit}button{border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:active{transform:scale(.98)}
+.top{position:sticky;top:0;z-index:10;margin:-12px -12px 12px;padding:12px;background:rgba(11,18,32,.94);backdrop-filter:blur(12px);border-bottom:1px solid #24344a}.brand{display:flex;justify-content:space-between;align-items:center;gap:10px}.brand h1{font-size:18px;margin:0;font-weight:900}.badge{font-size:12px;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:5px 9px;white-space:nowrap}.badge.on{color:#86efac;border-color:#166534;background:#052e16}.classline{margin-top:8px;display:flex;justify-content:space-between;gap:10px;color:#cbd5e1;font-size:13px}.classline strong{color:#fff}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 8px 20px #0002}.pair{margin-top:18vh;text-align:center;padding:22px}.pair h2{margin:0 0 8px}.pair p{color:var(--muted);line-height:1.6;font-size:14px}.pin{width:100%;padding:14px 12px;border:1px solid #51647e;background:#0f1b2e;color:#fff;border-radius:12px;text-align:center;font-size:23px;font-weight:900;letter-spacing:7px;margin:10px 0}.primary{width:100%;padding:14px;border-radius:12px;background:#2563eb;color:white;font-weight:900;font-size:16px}.muted{color:var(--muted)}.hidden{display:none!important}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}.nav button{background:#172337;border:1px solid var(--line);border-radius:11px;padding:10px 4px;color:#aebdd0;font-size:12px;font-weight:800}.nav button.active{background:#1d4ed8;border-color:#60a5fa;color:#fff}.nav .ico{display:block;font-size:20px;margin-bottom:3px}
+.section-title{font-size:16px;font-weight:900;margin:0 0 12px}.steps{display:flex;gap:7px;margin-bottom:12px}.step{flex:1;background:#24344a;color:#dbeafe;border:1px solid #415570;border-radius:9px;padding:9px 4px;font-weight:900}.step.active{background:#d97706;color:#fff;border-color:#fbbf24}.action-row{display:flex;gap:8px}.action{flex:1;min-height:46px;border-radius:11px;font-weight:900;color:white;padding:10px}.green{background:#15803d}.red{background:#b91c1c}.blue{background:#1d4ed8}.gray{background:#334155;color:#f1f5f9}.amber{background:#b45309}
+.student{display:grid;grid-template-columns:minmax(0,1fr) 46px 52px 52px;align-items:center;gap:7px;padding:9px 8px;border-radius:12px;background:#1d2b40;border:1px solid #31435d;margin:7px 0;min-height:65px}.student-name{min-width:0}.student-name strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.student-name small{color:var(--muted)}.score{text-align:center;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}.score.pos{color:#86efac}.score.neg{color:#fca5a5}.mini{height:48px;border-radius:10px;font-size:24px;font-weight:900}.minus{background:#7f1d1d;color:#fecaca}.plus{background:#14532d;color:#bbf7d0}
+.ball-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}.ball{min-height:52px;border-radius:12px;background:#26364d;border:1px solid #455a76;color:#e2e8f0;font-weight:900;font-size:18px}.ball.lit{background:#991b1b;border-color:#f87171;color:#fff;box-shadow:inset 0 0 0 2px #ef444455}.timer{font-variant-numeric:tabular-nums;font-size:clamp(48px,16vw,78px);font-weight:900;text-align:center;letter-spacing:2px;padding:12px 0;color:#7dd3fc}.timer.running{color:#86efac}.timer-inputs{display:flex;gap:8px;margin:8px 0 12px}.timer-inputs label{flex:1;color:var(--muted);font-size:12px}.timer-inputs input{width:100%;margin-top:5px;padding:11px 8px;border:1px solid var(--line);border-radius:9px;background:#0f1b2e;color:white;text-align:center;font-size:18px}.task-title{font-size:22px;font-weight:900;line-height:1.35}.task-time{color:#93c5fd;font-size:15px;margin-top:5px}.task-left{font-size:32px;font-weight:900;margin:14px 0}.task-next{color:#cbd5e1;line-height:1.5;font-size:14px}.whiteboard-state{text-align:center;padding:28px 10px;line-height:1.7;color:#cbd5e1}.whiteboard-state .big{font-size:46px}.footnote{color:#8292a8;font-size:12px;line-height:1.6;margin-top:12px}.toast{position:fixed;left:50%;bottom:94px;transform:translateX(-50%);background:#e2e8f0;color:#0f172a;border-radius:99px;padding:9px 14px;font-weight:800;font-size:13px;z-index:30;box-shadow:0 8px 30px #0008;white-space:nowrap}
+@media(max-width:390px){body{padding-left:8px;padding-right:8px}.student{grid-template-columns:minmax(0,1fr) 36px 44px 44px;gap:5px}.mini{height:44px}.nav button{font-size:11px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><h1>📱 教室助手・手機遙控</h1><span id="connection-badge" class="badge">尚未連線</span></div>
+  <div class="classline"><span id="period-label">等待連線資訊</span><strong id="clock-label">--:--:--</strong></div>
+</header>
+<section id="pair-panel" class="panel pair">
+  <div style="font-size:42px">🔐</div><h2>連線到教室主控端</h2>
+  <p>請確認手機與教室電腦使用相同 Wi-Fi，輸入主控畫面顯示的 6 位數配對碼。</p>
+  <input id="pin-input" class="pin" inputmode="numeric" maxlength="6" placeholder="••••••" autocomplete="one-time-code">
+  <button id="connect-btn" class="primary">連線配對</button>
+  <div id="pair-error" class="footnote" role="status"></div>
+</section>
+<div id="remote-app" class="hidden">
+  <nav class="nav" aria-label="遙控功能">
+    <button data-page="whiteboard"><span class="ico">📝</span>白板</button>
+    <button data-page="points" class="active"><span class="ico">⭐</span>加分</button>
+    <button data-page="light"><span class="ico">🔴</span>紅燈</button>
+    <button data-page="task"><span class="ico">⏳</span>任務</button>
+    <button data-page="timer"><span class="ico">⏱️</span>計時</button>
+  </nav>
+  <main>
+    <section class="remote-page" data-section="whiteboard" hidden>
+      <div class="panel whiteboard-state"><div class="big">📝</div><div class="section-title">白板畫面</div><div>主控畫面已切換至白板。</div><div class="footnote">手機端可在教室中移動並切換主畫面；白板文字與手繪仍由主控電腦直接編輯，避免手機誤觸覆寫課堂內容。</div></div>
+    </section>
+    <section class="remote-page" data-section="points">
+      <div class="panel">
+        <div class="section-title">⭐ 課堂加分</div>
+        <div class="steps" id="step-buttons"><button class="step active" data-step="1">1 分</button><button class="step" data-step="2">2 分</button><button class="step" data-step="3">3 分</button><button class="step" data-step="5">5 分</button></div>
+        <div class="action-row"><button class="action green" id="all-plus">全班加分</button><button class="action red" id="all-minus">全班扣分</button><button class="action gray" id="undo-btn" style="flex:.7">↶ 撤銷</button></div>
+      </div>
+      <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;"><div class="section-title" style="margin:0">學生名單</div><span id="student-count" class="muted" style="font-size:12px">0 人</span></div><div id="student-list"></div></div>
+    </section>
+    <section class="remote-page" data-section="light" hidden>
+      <div class="panel"><div class="section-title">🔴 紅燈管理</div><div class="action-row"><button class="action gray" id="reset-lights">全部熄燈</button></div><p class="footnote">點選座號球可切換紅燈狀態；再次點選即可取消。抽籤與其他主控端資料會同步顯示。</p></div>
+      <div class="panel"><div id="ball-grid" class="ball-grid"></div></div>
+    </section>
+    <section class="remote-page" data-section="task" hidden>
+      <div class="panel"><div class="section-title">⏳ 今日課堂任務</div><div id="task-title" class="task-title">等待主控端資料</div><div id="task-time" class="task-time"></div><div id="task-left" class="task-left"></div><div id="task-next" class="task-next"></div><div class="action-row" style="margin-top:16px"><button class="action blue" id="show-task">切換主畫面至任務倒數</button></div></div>
+      <div class="panel"><div class="section-title">今日課表</div><div id="schedule-list" class="task-next">課表同步後顯示。</div></div>
+    </section>
+    <section class="remote-page" data-section="timer" hidden>
+      <div class="panel"><div class="section-title">⏱️ 自訂倒數計時</div><div id="timer-display" class="timer">01:00</div><div class="timer-inputs"><label>分鐘<input id="timer-min" type="number" min="0" max="999" value="1"></label><label>秒數<input id="timer-sec" type="number" min="0" max="59" value="0"></label></div><div class="action-row"><button class="action amber" id="timer-toggle">▶ 開始</button><button class="action gray" id="timer-reset">重設</button></div><div class="action-row" style="margin-top:8px"><button class="action blue" data-add="60">+1 分鐘</button><button class="action blue" data-add="300">+5 分鐘</button></div></div>
+    </section>
+  </main>
+  <div class="footnote" style="text-align:center">此手機頁面僅能操作已配對的教室主控端；所有加分、紅燈與計時變更都會寫回主控端資料。</div>
+</div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const qs = new URLSearchParams(location.search);
+  const initialPin = qs.get('pin') || '';
+  if (initialPin) $('pin-input').value = initialPin.slice(0,6);
+  let socket = null, connected = false, state = null, currentStep = 1, reconnecting = false;
+  function showToast(message) {
+    const old = document.querySelector('.toast'); if (old) old.remove();
+    const el = document.createElement('div'); el.className = 'toast'; el.textContent = message; document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1800);
+  }
+  function setConnected(value, message) {
+    connected = !!value;
+    $('connection-badge').textContent = connected ? '已配對・同步中' : (message || '尚未連線');
+    $('connection-badge').classList.toggle('on', connected);
+    $('pair-panel').classList.toggle('hidden', connected);
+    $('remote-app').classList.toggle('hidden', !connected);
+  }
+  function connect() {
+    const pin = $('pin-input').value.trim();
+    if (!/^\d{6}$/.test(pin)) { $('pair-error').textContent = '請輸入主控端顯示的 6 位數配對碼。'; return; }
+    $('pair-error').textContent = '正在連線……';
+    const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    socket = new WebSocket(`${protocol}//${location.host}/ws`);
+    socket.addEventListener('open', () => socket.send(JSON.stringify({type:'pair', pin})));
+    socket.addEventListener('message', event => {
+      let msg; try { msg = JSON.parse(event.data); } catch(e) { return; }
+      if (msg.type === 'paired') { setConnected(true); $('pair-error').textContent = ''; showToast('已連線到教室主控端'); }
+      else if (msg.type === 'error') { setConnected(false, '配對失敗'); $('pair-error').textContent = msg.message || '配對失敗，請重新確認配對碼與網路。'; socket.close(); }
+      else if (msg.type === 'snapshot') { if (!connected) setConnected(true); state = msg.data; render(); }
+      else if (msg.type === 'host_offline') { $('connection-badge').textContent = '主控端暫離'; $('connection-badge').classList.remove('on'); showToast('教室主控端暫時離線，等待重新同步'); }
+    });
+    socket.addEventListener('close', () => { if (connected) setConnected(false, '連線中斷'); });
+    socket.addEventListener('error', () => { $('pair-error').textContent = '連線失敗。請確認同一個 Wi-Fi、網址正確，且電腦防火牆允許私人網路連線。'; });
+  }
+  function send(action, payload={}) {
+    if (!socket || socket.readyState !== WebSocket.OPEN || !connected) { showToast('目前尚未連線'); return; }
+    socket.send(JSON.stringify({type:'action', action, payload}));
+  }
+  function setPage(page) {
+    document.querySelectorAll('[data-section]').forEach(el => el.hidden = el.dataset.section !== page);
+    document.querySelectorAll('.nav button').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+    const mode = ({whiteboard:'whiteboard',points:'points',light:'light',task:'countdown',timer:'custom-timer'})[page];
+    if (mode) send('switchMode', {mode});
+  }
+  function render() {
+    if (!state) return;
+    const modeToPage = {whiteboard:'whiteboard', points:'points', light:'light', countdown:'task', 'custom-timer':'timer'};
+    const syncedPage = modeToPage[state.mode];
+    if (syncedPage) {
+      document.querySelectorAll('[data-section]').forEach(el => el.hidden = el.dataset.section !== syncedPage);
+      document.querySelectorAll('.nav button').forEach(el => el.classList.toggle('active', el.dataset.page === syncedPage));
+    }
+    $('period-label').textContent = state.period || '教室助手';
+    $('clock-label').textContent = state.time || '--:--:--';
+    $('student-count').textContent = `${(state.students||[]).length} 人`;
+    $('step-buttons').querySelectorAll('[data-step]').forEach(b => b.classList.toggle('active', Number(b.dataset.step) === Number(state.step || currentStep)));
+    const students = [...(state.students || [])].sort((a,b) => String(a.num).localeCompare(String(b.num),'zh-Hant',{numeric:true}));
+    $('student-list').innerHTML = students.length ? students.map(stu => {
+      const score = Number(stu.score)||0, cls = score > 0 ? 'pos' : (score < 0 ? 'neg' : '');
+      return `<div class="student"><div class="student-name"><strong>${esc(stu.name)}</strong><small>${esc(stu.num)} 號</small></div><div class="score ${cls}">${score>0?'+':''}${score}</div><button class="mini minus" data-id="${esc(stu.id)}" data-dir="-1">−</button><button class="mini plus" data-id="${esc(stu.id)}" data-dir="1">＋</button></div>`;
+    }).join('') : '<div class="muted" style="padding:16px;text-align:center">尚未匯入學生名單</div>';
+    const balls = [...new Set([...(state.balls||[]), ...(state.lit||[])])].filter(n=>Number.isInteger(Number(n))&&Number(n)>0&&Number(n)<=500).sort((a,b)=>a-b);
+    $('ball-grid').innerHTML = balls.map(n => `<button class="ball ${state.lit.includes(n)?'lit':''}" data-ball="${n}">${n}</button>`).join('') || '<div class="muted">主控端尚未生成號碼球。</div>';
+    $('task-title').textContent = state.task?.title || '今日課堂任務';
+    $('task-time').textContent = state.task?.time || '';
+    $('task-left').textContent = state.task?.left || '';
+    $('task-next').textContent = state.task?.next || '';
+    $('schedule-list').innerHTML = (state.schedule||[]).map(item => `<div style="display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #31435d"><strong style="min-width:54px;color:#93c5fd">${esc(item.time||'')}</strong><span>${esc(item.name||'')}</span></div>`).join('') || '目前沒有可顯示的今日課表項目。';
+    const rem = Math.max(0, Number(state.timer?.remaining)||0), mm = Math.floor(rem/60), ss=rem%60;
+    $('timer-display').textContent = `${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+    $('timer-display').classList.toggle('running', !!state.timer?.running);
+    $('timer-toggle').textContent = state.timer?.running ? '⏸ 暫停' : '▶ 開始／繼續';
+    if (document.activeElement !== $('timer-min') && document.activeElement !== $('timer-sec')) {
+      const total = Math.max(0, Number(state.timer?.remaining)||0);
+      $('timer-min').value = Math.floor(total/60); $('timer-sec').value = total%60;
+    }
+  }
+  function esc(v) { return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+  $('connect-btn').addEventListener('click', connect);
+  $('pin-input').addEventListener('keydown', e => { if(e.key==='Enter') connect(); });
+  document.querySelectorAll('.nav button').forEach(btn => btn.addEventListener('click', () => setPage(btn.dataset.page)));
+  $('step-buttons').addEventListener('click', e => { const b=e.target.closest('[data-step]'); if(!b)return; currentStep=Number(b.dataset.step); send('setStep',{step:currentStep}); });
+  $('student-list').addEventListener('click', e => { const b=e.target.closest('[data-id][data-dir]'); if(!b)return; send('studentScore',{id:b.dataset.id,direction:Number(b.dataset.dir)}); });
+  $('all-plus').addEventListener('click', () => { if(confirm('確定替全班加分？')) send('allScore',{direction:1}); });
+  $('all-minus').addEventListener('click', () => { if(confirm('確定替全班扣分？')) send('allScore',{direction:-1}); });
+  $('undo-btn').addEventListener('click', () => send('undo'));
+  $('ball-grid').addEventListener('click', e => { const b=e.target.closest('[data-ball]'); if(!b)return; send('toggleLight',{number:Number(b.dataset.ball)}); });
+  $('reset-lights').addEventListener('click', () => { if(confirm('確定將全部紅燈熄滅？')) send('resetLights'); });
+  $('show-task').addEventListener('click', () => send('switchMode',{mode:'countdown'}));
+  $('timer-toggle').addEventListener('click', () => send('timerToggle'));
+  $('timer-reset').addEventListener('click', () => send('timerReset'));
+  document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => send('timerAdd',{seconds:Number(b.dataset.add)})));
+  $('timer-min').addEventListener('change', () => send('timerSet',{minutes:Number($('timer-min').value),seconds:Number($('timer-sec').value)}));
+  $('timer-sec').addEventListener('change', () => send('timerSet',{minutes:Number($('timer-min').value),seconds:Number($('timer-sec').value)}));
+  if (initialPin && /^\d{6}$/.test(initialPin)) setTimeout(connect, 250);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "name": "多功能智慧教室助手｜公會戰爭整合版",
+  "version": "11.6.4",
+  "entry": "index.html",
+  "styles": [
+    "styles/01-classroom-base.css",
+    "styles/02-toolbar-layout.css",
+    "styles/03-whiteboard-controls.css",
+    "styles/04-guild-system.css",
+    "styles/05-guild-rpg.css",
+    "styles/06-guild-duel.css",
+    "styles/07-guild-war.css"
+  ],
+  "scripts": [
+    "scripts/01-classroom-core.js",
+    "scripts/02-navigation-remote.js",
+    "scripts/03-layout-preferences.js",
+    "scripts/04-teaching-mode-compat.js",
+    "scripts/05-lottery-tools.js",
+    "scripts/06-guild-core.js",
+    "scripts/07-guild-rpg-pvp.js",
+    "scripts/08-guild-war.js"
+  ],
+  "games": [
+    "games/guild-duel.html",
+    "games/guild-duel.js"
+  ],
+  "extension_points": {
+    "game_registry": "scripts/08-guild-war.js: GAME_MODES",
+    "next_game_template": "games/NEXT_GAME_TEMPLATE.md",
+    "guild_war_game_modes": [
+      "20",
+      "21",
+      "22"
+    ],
+    "teacher_war_settings": "scripts/08-guild-war.js: pointsData.guildWarSettings.baseStake",
+    "common_toolbar_preferences": "scripts/02-navigation-remote.js: MODES"
+  },
+  "source_files": [
+    "smart_classroom_v11_5_tactical_manual_battle (1).html",
+    "guild_duel (2).html"
+  ],
+  "maintenance_guide": "CUSTOM_TEXT_EDIT_GUIDE.md",
+  "ai21_controller": "games/guild-duel.js: runAI21 / kickAI21 / use21"
+}
