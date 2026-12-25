@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>公會對決：魔導輪盤・二十一點・魔窟探險</title>
+<link rel="stylesheet" href="../styles/06-guild-duel.css">
+</head>
+<body>
+<div id="flash"></div><div id="toast"></div>
+<section id="setup">
+  <h1 class="serif">⚔️ 公會對決</h1>
+  <p class="sub">設定戰前優勢，購買補給後開始對決</p>
+  <div class="costs">
+    <span>遊戲 <select id="mode"><option value="20">🔫 魔導輪盤</option><option value="21">🃏 二十一點</option><option value="22">🗺️ 魔窟探險</option></select></span>
+    <span>公會 B <select id="opp"><option value="0">真人公會</option><option value="1">AI 魔王</option></select></span>
+    <span>AI 強度 <select id="lvl"><option value="0">保守</option><option value="1" selected>均衡</option><option value="2">激進</option><option value="3">開掛（讀牌）</option></select></span>
+  </div>
+  <details class="teacher-settings"><summary>🔧 老師設定（留空＝預設：血量 5、每輪道具 輪盤 2／21 點 1／魔窟 1、傷害 ×1）</summary>
+    <div class="costs"><span>公會 A　基礎血量 <input type="number" id="hp0" min="1"> 每輪道具 <input type="number" id="it0" min="0"> 傷害倍率 <input type="number" id="dm0" min="0" step="0.5"></span></div>
+    <div class="costs"><span>公會 B　基礎血量 <input type="number" id="hp1" min="1"> 每輪道具 <input type="number" id="it1" min="0"> 傷害倍率 <input type="number" id="dm1" min="0" step="0.5"></span></div>
+    <div class="costs dungeon-settings"><span>🗺️ 魔窟探險：列 <input type="number" id="gr" min="2" max="12" placeholder="5"> 欄 <input type="number" id="gc" min="2" max="12" placeholder="5"> 魔物 <input type="number" id="gm-count" min="1" placeholder="6"> 寶物 <input type="number" id="gt" min="0" placeholder="5"> 寶物最大金幣 <input type="number" id="gv" min="1" placeholder="3"> 數字 <select id="gn"><option value="std">標準（魔物＋寶物分開）</option><option value="simple">簡單（只顯示魔物）</option><option value="hell">地獄（合併成一個數字）</option></select></span></div>
+    <div class="costs teacher-price-settings"><span>🛒 戰前補給價格：水晶 <input type="number" id="c0" min="0" value="5"> 硬幣 <input type="number" id="c1" min="0" value="5"> 補給箱 <input type="number" id="c2" min="0" value="5"></span></div>
+  </details>
+  <div class="gcards">
+    <div class="gcard A"><label>公會名稱 <input type="text" id="n0" value="公會 A" maxlength="12"></label><label>可用點數 <input type="number" id="p0" min="0" value="10"></label><div class="shop" id="shop0"></div><div class="left" id="left0"></div></div>
+    <div class="gcard B"><label>公會名稱 <input type="text" id="n1" value="公會 B" maxlength="12"></label><label>可用點數 <input type="number" id="p1" min="0" value="10"></label><div class="shop" id="shop1"></div><div class="left" id="left1"></div></div>
+  </div>
+  <button class="big" onclick="startGame()">開始對決</button>
+</section>
+<section id="game">
+  <div class="panel A" id="pn0"></div>
+  <div class="mid">
+    <div class="banner" id="banner"></div>
+    <div class="chamber" id="chm"><div class="serif" id="rinfo"></div><div class="chips" id="chips"></div><div class="hist" id="hist"></div></div>
+    <div class="acts" id="acts"><button class="act atk" id="bAtk" onclick="fire(false)">⚔️ 攻擊對手公會</button><button class="act self" id="bSelf" onclick="fire(true)">🌀 對自己施放</button></div>
+    <div id="board"></div>
+    <div class="log" id="log"></div>
+  </div>
+  <div class="panel B" id="pn1"></div>
+</section>
+<button id="gear" onclick="gmToggle()" aria-label="老師控制台" title="老師控制台">⚙️</button>
+<div id="gm"><h3>⚙️ 老師控制台</h3>
+  <div class="r"><span id="gmA"></span><button onclick="gmHp(0,1)">血量 +1</button><button onclick="gmHp(0,-1)">血量 −1</button></div>
+  <div class="r"><span id="gmB"></span><button onclick="gmHp(1,1)">血量 +1</button><button onclick="gmHp(1,-1)">血量 −1</button></div>
+  <button onclick="gmReload()">強制重新裝填彈匣</button><button onclick="gmSwitch()">強制切換當前回合</button><button id="muteBtn" onclick="toggleMute()">🔊 音效：開啟（點擊靜音）</button>
+</div>
+<div class="ov" id="ov"><div class="box"><div class="serif" id="ovT" style="font-size:2rem"></div><div class="n" id="ovN"></div><div id="ovS" style="font-size:1.6rem;color:var(--dim)"></div></div></div>
+<div class="ov" id="win"><div class="box"><h1 class="serif">🏆 勝利！</h1><p id="winT"></p><button class="big" onclick="toSetup()">重新開始</button></div></div>
+<script src="guild-duel.js"></script>
+</body>
+</html>

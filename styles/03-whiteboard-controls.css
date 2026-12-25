@@ -1,0 +1,30 @@
+
+/* V10.7.1：統一手繪工具列控制項高度與文字垂直對齊 */
+#wb-sub-toolbar .wb-draw-controls .chip-btn {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 10px;
+    line-height: 1;
+    vertical-align: middle;
+}
+#wb-sub-toolbar .wb-draw-controls input[type="color"] {
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    align-self: center;
+}
+#wb-sub-toolbar .wb-draw-controls select {
+    box-sizing: border-box;
+    height: 32px;
+    min-height: 32px;
+    line-height: 30px;
+    align-self: center;
+}
+#wb-sub-toolbar .wb-draw-controls {
+    align-items: center;
+}
