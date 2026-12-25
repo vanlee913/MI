@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>多功能智慧教室助手 V11.6.4（三款公會戰遊戲整合版）</title>
+    <link rel="stylesheet" href="styles/01-classroom-base.css">
+
+<link rel="stylesheet" href="styles/02-toolbar-layout.css">
+
+
+<link rel="stylesheet" href="styles/03-whiteboard-controls.css">
+
+<link rel="stylesheet" href="styles/04-guild-system.css">
+
+<link rel="stylesheet" href="styles/05-guild-rpg.css">
+<link rel="stylesheet" href="styles/07-guild-war.css">
+
+    <meta name="description" content="模組化智慧教室工具，整合班級管理、公會經營、角色養成與公會對公會戰爭。">
+</head>
+<body>
+
+<div id="black-veil" onclick="toggleLunchMode()"></div>
+
+<header>
+    <div id="header-left">
+        <div id="status-box" style="background:var(--status-bg); padding:8px 15px; border-radius:10px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);">
+            <div id="current-period" style="font-size:1.2rem; font-weight:bold;">自動偵測中</div>
+        </div>
+    </div>
+    <div id="header-center">
+        <div id="clock">00:00:00</div>
+        <div id="date">...</div>
+    </div>
+    <div id="header-right" style="display: flex; gap: 8px;">
+        <button class="btn btn-gray" onclick="playWinnerTone()">🔊 測試</button>
+        <button class="btn btn-gray" id="lunch-btn" onclick="toggleLunchMode()">🌙 午休</button>
+        <button class="btn btn-blue" onclick="adjustTime()">🕒 校時</button>
+        <button class="btn btn-orange" onclick="toggleFullScreen()">🖥️ 全螢幕</button>
+    </div>
+</header>
+
+<main>
+    <section class="card card-main-flow">
+        <div class="main-toolbar" id="main-toolbar-v107">
+            <div class="toolbar-left">
+                <div id="mode-title" aria-hidden="true">📝 白板</div>
+                <div id="dynamic-common-tools" class="mode-nav-pills" aria-label="常用工具"></div>
+                <button type="button" id="toolbox-open-btn" class="btn btn-gray toolbar-btn" onclick="openV106Toolbox()" title="開啟完整工具箱" aria-label="工具箱"><span class="toolbar-icon">🧰</span><span class="toolbar-btn-label">工具箱</span></button>
+            </div>
+
+            <div class="toolbar-actions" id="toolbar-actions-v107">
+                <span id="global-save-status" title="班級加分資料儲存狀態">資料已載入</span>
+                <button type="button" id="remote-control-open-btn" class="btn btn-blue toolbar-btn" onclick="openV106RemoteModal()" title="顯示手機區網遙控連線資訊" aria-label="手機遠端控制"><span class="toolbar-icon">📱</span><span class="toolbar-btn-label">遠端</span></button>
+                <button type="button" id="teaching-mode-btn" class="btn btn-purple toolbar-btn" onclick="toggleV106TeachingMode()" title="切換備課／上課模式" aria-label="切換上課模式"><span class="toolbar-icon">🎓</span><span class="toolbar-btn-label">上課模式</span></button>
+                <button type="button" id="quick-score-pip-btn" class="btn btn-green toolbar-btn" onclick="toggleQuickScorePiP()" title="開啟可浮在電子書與其他程式上方的觸控加分視窗" aria-label="懸浮加分"><span class="toolbar-icon">⭐</span><span class="toolbar-btn-label">懸浮加分</span></button>
+                <button type="button" id="v107-display-open-btn" class="btn btn-gray toolbar-btn" onclick="openV107DisplaySettings()" title="調整畫面配置、字級與介面密度" aria-label="畫面與介面設定"><span class="toolbar-icon">▦</span><span class="toolbar-btn-label">畫面</span></button>
+                <div class="toolbar-more-wrap" id="toolbar-more-wrap-v107">
+                    <button type="button" id="toolbar-more-btn-v107" class="btn btn-gray toolbar-btn" onclick="toggleV107MoreMenu(event)" title="其他設定與管理功能" aria-label="更多功能"><span class="toolbar-icon">⋯</span><span class="toolbar-btn-label">更多</span></button>
+                    <div id="toolbar-more-panel-v107" class="toolbar-more-panel" onclick="event.stopPropagation()">
+                        <div class="theme-popover-wrap">
+                            <button type="button" class="btn btn-gray toolbar-more-item" onclick="toggleThemePopover(event)" title="自訂介面配色"><span>🎨</span><span>主題配色</span></button>
+                            <div id="theme-popover" onclick="event.stopPropagation()">
+                                <label style="display:flex; align-items:center; gap:5px; font-weight:bold; font-size:0.9rem;">
+                                    主色 <input type="color" id="primary-picker" onchange="setTheme(this.value, null)">
+                                </label>
+                                <label style="display:flex; align-items:center; gap:5px; font-weight:bold; font-size:0.9rem;">
+                                    強調 <input type="color" id="accent-picker" onchange="setTheme(null, this.value)">
+                                </label>
+                            </div>
+                        </div>
+                        <button type="button" id="manager-btn" class="btn btn-blue toolbar-more-item" onclick="openManager(); closeV107MoreMenu()"><span>⚙️</span><span>白板排程</span></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="wb-sub-toolbar">
+            <div class="tool-chip-group">
+                <button id="wb-dir-horiz" class="chip-btn active" onclick="setWbDirection(false)">橫行 ➡</button>
+                <button id="wb-dir-vert" class="chip-btn" onclick="setWbDirection(true)">直行 ⬇</button>
+            </div>
+            <div class="tool-chip-group">
+                <button class="chip-btn" onclick="changeColumns(-1)">－</button>
+                <span id="column-display" style="font-size:0.85rem; font-weight:bold; min-width:34px; text-align:center;">1 欄</span>
+                <button class="chip-btn" onclick="changeColumns(1)">＋</button>
+            </div>
+            <div class="tool-chip-group">
+                <button class="chip-btn" onclick="changeFontSize(-2)">A-</button>
+                <span id="wb-font-display" style="font-size:0.82rem; color:#64748b; padding:0 4px;">32px</span>
+                <button class="chip-btn" onclick="changeFontSize(2)">A+</button>
+            </div>
+            <div class="tool-chip-group wb-draw-controls" aria-label="白板手繪工具">
+                <button type="button" id="wb-draw-toggle" class="chip-btn" onclick="toggleWhiteboardDrawMode()" title="開啟後可用觸控筆或手指在白板上書寫">✍️ 手繪</button>
+                <button type="button" id="wb-tool-pen" class="chip-btn active" onclick="setWhiteboardTool('pen')" title="畫筆">畫筆</button>
+                <button type="button" id="wb-tool-eraser" class="chip-btn" onclick="setWhiteboardTool('eraser')" title="擦除手繪筆跡">橡皮擦</button>
+                <input type="color" id="wb-pen-color" value="#1e293b" title="筆跡顏色" aria-label="筆跡顏色">
+                <select id="wb-pen-size" title="筆跡粗細" aria-label="筆跡粗細">
+                    <option value="2">細</option><option value="4" selected>中</option><option value="7">粗</option><option value="11">特粗</option>
+                </select>
+                <button type="button" class="chip-btn" onclick="undoWhiteboardStroke()" title="復原上一筆">↶</button>
+                <button type="button" class="chip-btn" onclick="redoWhiteboardStroke()" title="重做">↷</button>
+                <button type="button" class="chip-btn" onclick="clearWhiteboardDrawing()" title="清除目前白板欄位的手繪筆跡">清除本欄</button>
+            </div>
+        </div>
+      
+        <div class="content-container" style="flex:1; display:flex; flex-direction:column; position:relative; min-height:0;">
+            <!-- 📝 白板系統 -->
+            <div id="whiteboard-container">
+                <div class="whiteboard-box" id="wb-box-1"><textarea id="whiteboard" class="whiteboard-editor" placeholder="在此輸入課堂指令..."></textarea></div>
+                <div class="whiteboard-box" id="wb-box-2" style="display: none;"><textarea id="whiteboard-col-2" class="whiteboard-editor"></textarea></div>
+                <div class="whiteboard-box" id="wb-box-3" style="display: none;"><textarea id="whiteboard-col-3" class="whiteboard-editor"></textarea></div>
+                <div class="whiteboard-box" id="wb-box-4" style="display: none;"><textarea id="whiteboard-col-4" class="whiteboard-editor"></textarea></div>
+                <div class="whiteboard-box" id="wb-box-5" style="display: none;"><textarea id="whiteboard-col-5" class="whiteboard-editor"></textarea></div>
+            </div>
+
+            <!-- ⭐ 課堂加分與星星獎勵系統 -->
+            <div id="points-system">
+                <div class="pts-toolbar">
+                    <div class="pts-toolbar-group v106-pts-classroom-group">
+                        <span class="v106-pts-group-label">課堂操作</span>
+                        <div class="pts-view-switch">
+                            <button type="button" id="pts-view-grid-btn" class="pts-view-btn active" onclick="switchPointsView('grid')">📇 卡片總覽</button>
+                            <button type="button" id="pts-view-seat-btn" class="pts-view-btn" onclick="switchPointsView('seat')">🪑 座位表</button>
+                            <button type="button" id="pts-view-rewards-btn" class="pts-view-btn" onclick="switchPointsView('rewards')">🎁 獎品與票券</button>
+                            <button type="button" id="pts-view-finance-btn" class="pts-view-btn" onclick="switchPointsView('finance')">💰 理財投資</button>
+                            <button type="button" id="pts-view-honor-btn" class="pts-view-btn" onclick="switchPointsView('honor')">🏆 榮譽與稱號</button>
+                        </div>
+
+                        <div style="display:flex; align-items:center; gap:5px; font-weight:bold; font-size:0.88rem; color:#334155;">
+                            <span>每次加減：</span>
+                            <div class="pts-step-selector">
+                                <button type="button" class="pts-step-btn active" data-step="1" onclick="setPointsStep(1)">1 分</button>
+                                <button type="button" class="pts-step-btn" data-step="2" onclick="setPointsStep(2)">2 分</button>
+                                <button type="button" class="pts-step-btn" data-step="3" onclick="setPointsStep(3)">3 分</button>
+                                <button type="button" class="pts-step-btn" data-step="5" onclick="setPointsStep(5)">5 分</button>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-green" style="padding:6px 10px; font-size:0.86rem;" onclick="adjustAllClassPoints(1)">🌟 全班 +<span class="step-label">1</span></button>
+                        <button type="button" class="btn btn-red" style="padding:6px 10px; font-size:0.86rem;" onclick="adjustAllClassPoints(-1)">全班 -<span class="step-label">1</span></button>
+                        <button type="button" class="btn btn-gray" style="padding:6px 10px; font-size:0.86rem;" onclick="undoLastScoreAction()" title="撤銷最近一筆加減分操作">↶ 撤銷</button>
+                        <button type="button" class="btn pts-lottery-btn" style="padding:6px 12px; font-size:0.88rem;" onclick="openPointsLotteryModal()" title="直接從加分名單進行拉霸機抽籤並立即加扣分">🎰 拉霸抽籤</button>
+                    </div>
+
+                    <div class="pts-toolbar-group v106-pts-management-group">
+                        <span class="v106-pts-group-label">教師管理</span>
+                        <button type="button" class="btn btn-blue" style="padding:6px 10px; font-size:0.86rem;" onclick="openRosterImportModal()">👥 匯入名單</button>
+                        <button type="button" class="btn btn-orange" style="padding:6px 12px; font-size:0.88rem;" onclick="openSettleModal()">🏆 一鍵結算</button>
+                        <button type="button" id="pts-student-lock-btn" class="btn btn-blue" style="padding:6px 10px; font-size:0.86rem;" onclick="toggleStudentFinanceLock()">🎓 學生操作鎖</button>
+                        <button type="button" id="pts-star-admin-toggle-btn" class="btn btn-purple" style="padding:6px 10px; font-size:0.86rem;" onclick="toggleStarAdminMode()">🔐 教師登入</button>
+                        <button type="button" class="btn btn-gray" style="padding:6px 10px; font-size:0.86rem;" onclick="openPointsBackupModal()">💾 備份</button>
+                    </div>
+                </div>
+
+                <!-- 卡片總覽尺寸微調列 -->
+                <div id="pts-grid-toolbar" class="pts-grid-toolbar">
+                    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                        <span>📐 卡片寬度調整：</span>
+                        <input type="range" id="pts-card-width-slider" min="115" max="260" value="165" style="width:120px; accent-color:var(--primary-color); cursor:pointer;" oninput="setPointsCardWidth(this.value)">
+                        <span id="pts-card-width-val" style="min-width:48px; color:var(--primary-color);">165 px</span>
+                        <button type="button" class="chip-btn" style="background:#fff; border:1px solid #cbd5e1;" onclick="setPointsCardWidth(135)" title="適合 16~20 人排成兩排或三排">緊湊</button>
+                        <button type="button" class="chip-btn" style="background:#fff; border:1px solid #cbd5e1;" onclick="setPointsCardWidth(165)" title="預設標準尺寸">標準</button>
+                        <button type="button" class="chip-btn" style="background:#fff; border:1px solid #cbd5e1;" onclick="setPointsCardWidth(205)" title="大字體寬版卡片">寬版</button>
+                    </div>
+                    <span style="font-size:0.8rem; color:#64748b;">💡 調整滑桿可讓全班人數剛好排滿整齊行列，避免單人落單</span>
+                </div>
+
+                <!-- 卡片總覽模式 -->
+                <div id="pts-cards-container"></div>
+
+                <!-- 座位表模式 -->
+                <div id="pts-seating-container">
+                    <div class="seat-config-bar">
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <span>直排（行）：<input type="number" id="seat-cols-input" value="6" min="1" max="12" style="width:48px; padding:3px; text-align:center; font-weight:bold; border-radius:5px; border:1px solid #93c5fd;" onchange="updateSeatDimensions()"></span>
+                            <span>橫排（列）：<input type="number" id="seat-rows-input" value="5" min="1" max="10" style="width:48px; padding:3px; text-align:center; font-weight:bold; border-radius:5px; border:1px solid #93c5fd;" onchange="updateSeatDimensions()"></span>
+                            <button type="button" class="btn btn-blue" style="padding:4px 10px; font-size:0.82rem;" onclick="autoFillSeatsByOrder()">🔄 依座號自動排入</button>
+                            <button type="button" class="btn btn-gray" style="padding:4px 10px; font-size:0.82rem;" onclick="toggleSeatPerspective()">🔃 切換視角 (<span id="seat-perspective-label">講台在上方</span>)</button>
+                        </div>
+                        <span style="font-size:0.82rem; color:#475569;">💡 點擊兩張座位卡可互相交換位置；點擊行/列按鈕可整排加扣分</span>
+                    </div>
+
+                    <div id="seat-unassigned-tray" class="unassigned-tray" style="display:none;"></div>
+
+                    <div id="seat-stage-top" class="seat-stage-banner">═══ 黑板 ／ 講台區 ═══</div>
+                    <div id="seat-grid-scroll">
+                        <div id="seat-matrix" class="seat-matrix"></div>
+                    </div>
+                    <div id="seat-stage-bottom" class="seat-stage-banner" style="display:none;">═══ 黑板 ／ 講台區 ═══</div>
+                </div>
+
+                <!-- 🎁 獎品兌換與票券核銷分頁 -->
+                <div id="pts-rewards-container"></div>
+
+                <!-- 💰 星星理財投資分頁 -->
+                <div id="pts-finance-container"></div>
+
+                <!-- 🏆 榮譽榜與稱號系統分頁 -->
+                <div id="pts-honor-container"></div>
+            </div>
+            
+            <!-- 💡 紅燈與抽籤系統 -->
+            <div id="light-system" style="display:none; flex-direction:column; flex:1; min-height:0; gap:12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; background: #f8fafc; padding: 10px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                        範圍：<input type="number" id="gen-start" value="1" min="1" max="500" style="width:55px; padding:4px;"> ~ <input type="number" id="gen-end" value="17" min="1" max="500" style="width:55px; padding:4px;">
+                        <button class="btn btn-blue" style="padding:5px 10px;" onclick="batchGenerate()">生成球</button>
+                        <button class="btn btn-gray" style="padding:5px 10px;" onclick="resetAllLights()">全部熄燈</button>
+
+                        <span style="margin-left: 10px; font-weight: bold; color: #2c3e50;">球體大小：</span>
+                        <input type="range" id="ball-size" min="40" max="200" value="100" style="cursor: pointer; accent-color: #3498db; width: 100px;">
+                        <span id="size-val" style="font-weight: bold; color: #2980b9; min-width: 45px;">100 px</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span>一次抽：<input type="number" id="roll-count" value="1" min="1" max="50" style="width:45px; padding:4px; text-align:center;">人</span>
+                        <button id="roll-one-btn" class="btn btn-orange" onclick="startMultiLotteryRoll()">🎲 隨機抽籤 </button>
+                        <button id="convert-winner-btn" class="btn btn-purple" style="display:none;" onclick="convertWinnersToRed()">🔒 轉為紅燈</button>
+                        <button id="clear-winner-btn" class="btn btn-red" style="display:none;" onclick="clearLotteryWinners()">🗑️ 清除抽籤</button>
+                    </div>
+                </div>
+
+                <div style="flex:1; display:flex; gap:15px; min-height:0; width:100%;">
+                    <div id="student-memo-container" style="width:280px; background:#f1f5f9; border-radius:12px; border:2px solid #cbd5e1; display:flex; flex-direction:column; min-height:0; overflow:hidden; flex-shrink:0;">
+                        <div onclick="toggleMemoPanelCollapse()" style="padding:10px 12px; display:flex; justify-content:space-between; align-items:center; cursor:pointer; background:#e2e8f0; border-bottom:1px solid #cbd5e1; width:100%;">
+                            <span id="memo-title-text" style="font-weight:bold; font-size:1.1rem; color:var(--primary-color);">📋 注意事項清單</span>
+                            <button id="memo-toggle-btn" class="btn btn-gray" style="padding:2px 8px; font-size:0.8rem; pointer-events:none;">收起 ◄</button>
+                        </div>
+                        <div id="memo-panel-content" style="flex:1; padding:6px; display:flex; flex-direction:column; min-height:0; width:100%;">
+                            <div id="studentMemoCardsList" style="flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px;"></div>
+                        </div>
+                    </div>
+
+                    <div style="flex:1; display:flex; flex-direction:column; gap:12px; min-height:0;">
+                        <div id="number-grid" style="flex:1; display:flex; flex-wrap:wrap; align-content:flex-start; gap:14px; overflow-y:auto; padding:15px; background:rgba(255,255,255,0.4); border-radius:12px; border:1px solid #e2e8f0;"></div>
+
+                        <div id="control-center-panel" style="background:#ffffff; border:2px solid #cbd5e1; border-radius:12px; padding:12px; display:flex; gap:15px; box-shadow:0 4px 10px rgba(0,0,0,0.05); flex-wrap:wrap;">
+                            <div style="flex:1.2; display:flex; flex-direction:column; gap:6px; border-right:1px dashed #cbd5e1; padding-right:15px; min-width:220px;">
+                                <div style="font-weight:bold; color:#2980b9; font-size:0.95rem;">📢 一鍵多員群組派發</div>
+                                <div style="display:flex; gap:8px; align-items:center;">
+                                    <input type="text" id="batchTaskTextInput" placeholder="作業名稱 (如: 數作P.14)..." style="flex:1; padding:6px; border:1px solid #cbd5e1; border-radius:6px; min-width:0;">
+                                    <input type="text" id="batchTaskNumbersInput" placeholder="座號 (如: 3, 5, 12)..." style="flex:1; padding:6px; border:1px solid #cbd5e1; border-radius:6px; min-width:0;">
+                                    <button class="btn btn-blue" style="padding:6px 15px;" onclick="dispatchBatchTasks()">派發</button>
+                                </div>
+                            </div>
+                            <div style="flex:1; display:flex; flex-direction:column; gap:6px; padding-left:5px; min-width:200px;">
+                                <div id="current-target-label" style="font-weight:bold; color:var(--accent-color); font-size:0.95rem;">點擊號碼球快速追加</div>
+                                <div style="display:flex; gap:8px;">
+                                    <input type="text" id="studentTaskInput" placeholder="輸入單一事項..." disabled style="flex:1; padding:6px; border:1px solid #cbd5e1; border-radius:6px; min-width:0;">
+                                    <button id="studentTaskAddBtn" class="btn btn-orange" disabled style="padding:6px 15px;" onclick="addStudentTask()">追加</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 🔊 音量偵測系統 -->
+            <div id="noise-system">
+                <div id="noise-controls">
+                    <button id="noise-start-btn" class="btn btn-blue">開啟音量偵測</button>
+                    <div style="display:flex; align-items:center; gap:5px;"><label>靈敏度:</label><input type="range" id="noise-sensitivity" min="1" max="15" value="5" step="0.5"></div>
+                    <div style="display:flex; align-items:center; gap:5px;"><label>門檻:</label><input type="range" id="noise-threshold" min="10" max="100" value="35"></div>
+                </div>
+                <div id="noise-visualizer-container"><canvas id="noise-canvas"></canvas><div id="noise-status-text">點擊上方按鈕開始檢測</div></div>
+            </div>
+
+            <!-- ⏳ 任務倒數頁面 -->
+            <div id="countdown-system">
+                <div id="cd-main-card">
+                    <h1 id="cd-main-title">載入中...</h1>
+                    <div id="cd-time-info">--:-- ~ --:--</div>
+                    <div class="progress-container"><div id="cd-progress-bar" class="progress-bar"></div></div>
+                    <div id="cd-time-left">00 分 00 秒</div>
+                    <div id="cd-next-preview">下一項任務：偵測中</div>
+                </div>
+            </div>
+
+            <!-- ⏱️ 自由設定倒計時系統 -->
+            <div id="custom-timer-system">
+                <div id="timer-main-card">
+                    <div style="display: flex; gap: 10px; align-items: center; margin-bottom: 15px; flex-wrap: wrap; justify-content: center;">
+                        <div style="display: flex; align-items: center; gap: 5px; font-weight: bold; font-size: 1.1rem;">
+                            <input type="number" id="ct-min" value="1" min="0" max="999" style="width: 70px; padding: 6px; font-size: 1.2rem; font-weight: bold; text-align: center; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;"> 分
+                            <input type="number" id="ct-sec" value="0" min="0" max="59" style="width: 65px; padding: 6px; font-size: 1.2rem; font-weight: bold; text-align: center; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff;"> 秒
+                        </div>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                            <button class="btn btn-gray" style="padding: 6px 10px; font-size: 0.9rem;" onclick="addTimerTime(10)">+10秒</button>
+                            <button class="btn btn-gray" style="padding: 6px 10px; font-size: 0.9rem;" onclick="addTimerTime(60)">+1分</button>
+                            <button class="btn btn-gray" style="padding: 6px 10px; font-size: 0.9rem;" onclick="addTimerTime(180)">+3分</button>
+                            <button class="btn btn-gray" style="padding: 6px 10px; font-size: 0.9rem;" onclick="addTimerTime(300)">+5分</button>
+                            <button class="btn btn-gray" style="padding: 6px 10px; font-size: 0.9rem;" onclick="addTimerTime(600)">+10分</button>
+                        </div>
+                    </div>
+
+                    <div id="ct-display" style="font-size: 5.5rem; font-weight: 900; font-family: 'Courier New', monospace; letter-spacing: 4px; color: #38bdf8; text-shadow: 0 4px 12px rgba(0,0,0,0.6); margin-bottom: 15px;">
+                        01:00
+                    </div>
+
+                    <div class="progress-container" style="width: 90%; max-width: 750px; margin-bottom: 20px;">
+                        <div id="ct-progress-bar" class="progress-bar" style="width: 100%;"></div>
+                    </div>
+
+                    <div class="cd-red-lights-row">
+                        <span class="cd-red-lights-label">🔴 紅燈：</span>
+                        <div class="cd-red-lights-badges" id="ct-red-lights-display"></div>
+                    </div>
+
+                    <div style="display: flex; gap: 15px;">
+                        <button id="ct-start-btn" class="btn btn-orange" style="font-size: 1.3rem; padding: 10px 30px;" onclick="toggleCustomTimer()">▶️ 開始</button>
+                        <button class="btn btn-gray" style="font-size: 1.3rem; padding: 10px 25px;" onclick="resetCustomTimer()">🔄 重設</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 📢 跑馬燈系統 -->
+            <div id="marquee-system">
+                <div id="marquee-display-stage">
+                    <div id="mq-fs-overlay-bar">
+                        <button id="mq-fs-play-btn" class="btn btn-orange" style="padding:5px 12px; font-size:0.85rem;" onclick="toggleMarqueePlay()">⏸️ 暫停</button>
+                        <button class="btn btn-gray" style="padding:5px 12px; font-size:0.85rem;" onclick="toggleMarqueeFullscreen(false)">✕ 退出全螢幕</button>
+                    </div>
+                    <div id="marquee-track"></div>
+                </div>
+
+                <div id="marquee-settings-panel">
+                    <div class="mq-input-col">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <label style="font-weight:bold; color:var(--primary-color); font-size:0.95rem;">✍️ 跑馬燈內容</label>
+                            <span id="mq-line-count" style="font-size:0.85rem; color:#64748b; font-weight:bold;">目前 1 則訊息</span>
+                        </div>
+                        <textarea id="mq-text-input" placeholder="請輸入跑馬燈公告內容...&#10;按 Enter 換行可自動分隔多則公告！"></textarea>
+                    </div>
+
+                    <div class="mq-controls-col">
+                        <div class="mq-ctrl-row">
+                            <span>🎨 文字顏色：</span>
+                            <div class="mq-color-presets">
+                                <button class="mq-swatch" style="background:#38bdf8;" onclick="setMarqueeColor('#38bdf8')" title="亮藍"></button>
+                                <button class="mq-swatch" style="background:#fde047;" onclick="setMarqueeColor('#fde047')" title="亮黃"></button>
+                                <button class="mq-swatch" style="background:#4ade80;" onclick="setMarqueeColor('#4ade80')" title="螢光綠"></button>
+                                <button class="mq-swatch" style="background:#f87171;" onclick="setMarqueeColor('#f87171')" title="亮紅"></button>
+                                <button class="mq-swatch" style="background:#ffffff;" onclick="setMarqueeColor('#ffffff')" title="純白"></button>
+                                <input type="color" id="mq-color-picker" value="#fde047" onchange="setMarqueeColor(this.value)" style="width:30px; height:25px; border:none; background:none; cursor:pointer; padding:0;">
+                            </div>
+                        </div>
+
+                        <div class="mq-ctrl-row">
+                            <span>🖼️ 背景底色：</span>
+                            <div class="mq-color-presets">
+                                <button class="mq-swatch" style="background:#0f172a;" onclick="setMarqueeBgColor('#0f172a')" title="深藍黑"></button>
+                                <button class="mq-swatch" style="background:#000000;" onclick="setMarqueeBgColor('#000000')" title="純黑"></button>
+                                <button class="mq-swatch" style="background:#450a0a;" onclick="setMarqueeBgColor('#450a0a')" title="警示深紅"></button>
+                                <button class="mq-swatch" style="background:#064e3b;" onclick="setMarqueeBgColor('#064e3b')" title="黑板深綠"></button>
+                                <input type="color" id="mq-bg-picker" value="#0f172a" onchange="setMarqueeBgColor(this.value)" style="width:30px; height:25px; border:none; background:none; cursor:pointer; padding:0;">
+                            </div>
+                        </div>
+
+                        <div class="mq-ctrl-row">
+                            <span>🚀 播放速度：</span>
+                            <div style="display:flex; align-items:center; gap:8px; flex:1; justify-content:flex-end;">
+                                <input type="range" id="mq-speed-slider" min="20" max="450" value="120" style="width:115px; accent-color:var(--accent-color); cursor:pointer;">
+                                <span id="mq-speed-val" style="min-width:56px; text-align:right; color:var(--primary-color);">120 px/s</span>
+                            </div>
+                        </div>
+
+                        <div class="mq-ctrl-row">
+                            <span>🔠 字體大小：</span>
+                            <div style="display:flex; align-items:center; gap:8px; flex:1; justify-content:flex-end;">
+                                <input type="range" id="mq-size-slider" min="36" max="220" value="80" style="width:115px; accent-color:#3498db; cursor:pointer;">
+                                <span id="mq-size-val" style="min-width:56px; text-align:right; color:var(--primary-color);">80 px</span>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap; margin-top:2px;">
+                            <button id="mq-play-btn" class="btn btn-orange" onclick="toggleMarqueePlay()">⏸️ 暫停</button>
+                            <button class="btn btn-gray" onclick="resetMarqueePosition()">🔄 重播</button>
+                            <button class="btn btn-purple" onclick="toggleMarqueeFullscreen(true)">🖥️ 跑馬燈全螢幕</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 📆 倒數日系統 -->
+            <div id="target-days-system">
+                <div class="td-add-bar">
+                    <input type="text" id="td-title-input" class="td-input" placeholder="輸入目標日名稱 (如：第一次段考、校慶)..." style="flex: 1.5; min-width: 180px;">
+                    <input type="date" id="td-date-input" class="td-input" style="min-width: 150px;">
+                    <div class="td-color-dots" title="選擇卡片主題色">
+                        <button type="button" class="td-color-dot selected" data-color="#e67e22" style="background:#e67e22;" onclick="selectTargetDayColor(this)"></button>
+                        <button type="button" class="td-color-dot" data-color="#e74c3c" style="background:#e74c3c;" onclick="selectTargetDayColor(this)"></button>
+                        <button type="button" class="td-color-dot" data-color="#3498db" style="background:#3498db;" onclick="selectTargetDayColor(this)"></button>
+                        <button type="button" class="td-color-dot" data-color="#27ae60" style="background:#27ae60;" onclick="selectTargetDayColor(this)"></button>
+                        <button type="button" class="td-color-dot" data-color="#9b59b6" style="background:#9b59b6;" onclick="selectTargetDayColor(this)"></button>
+                    </div>
+                    <button class="btn btn-orange" style="padding: 9px 16px; font-size: 0.95rem;" onclick="addTargetDay()">➕ 新增倒數日</button>
+                    <button class="btn btn-blue" style="padding: 9px 14px; font-size: 0.92rem;" onclick="openTargetDaysImportModal()">📥 批次匯入</button>
+                    <button id="td-clear-past-btn" class="btn btn-gray" style="padding: 9px 12px; font-size: 0.88rem; display: none;" onclick="clearPastTargetDays()">🧹 清除已過期</button>
+                </div>
+
+                <div id="td-cards-grid"></div>
+            </div>
+
+            <!-- 🛡️ V11.1 公會系統：角色養成、戰鬥、招募、稅務與商店 -->
+            <div id="guild-system" style="display:none; flex-direction:column; width:100%; height:100%; overflow-y:auto; padding:12px; box-sizing:border-box; gap:12px;">
+                <div id="guild-app" class="guild-shell"></div>
+            </div>
+
+        </div>
+    </section>
+
+    <section id="right-sidebar" class="card" style="flex: 0.45; min-width: 340px;">
+        <h2 style="border-left-color: #2ecc71; margin-top: 0; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="display: flex; gap: 4px; background: #ecf0f1; padding: 2px; border-radius: 8px;">
+                <button id="right-tab-flow" class="btn btn-gray btn-active" style="padding: 4px 10px; font-size: 0.9rem;" onclick="switchRightPanel('flow')">⏰ 流程任務</button>
+                <button id="right-tab-lunch" class="btn btn-gray" style="padding: 4px 10px; font-size: 0.9rem;" onclick="switchRightPanel('lunch')">🍱 午餐工作</button>
+            </div>
+            
+            <div id="lunch-action-header-btns" style="display:none; gap:4px;">
+                <button class="btn btn-purple" style="font-size:0.75rem; padding:4px 8px;" onclick="autoRollLunchStaff()">🎲 智慧隨機</button>
+            </div>
+        </h2>
+
+        <div id="panel-right-flow" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
+            <div class="week-tabs-bar" id="week-tabs-bar">
+                <button type="button" class="week-tab-btn" data-day="1" onclick="selectTaskDay(1)">一</button>
+                <button type="button" class="week-tab-btn" data-day="2" onclick="selectTaskDay(2)">二</button>
+                <button type="button" class="week-tab-btn" data-day="3" onclick="selectTaskDay(3)">三</button>
+                <button type="button" class="week-tab-btn" data-day="4" onclick="selectTaskDay(4)">四</button>
+                <button type="button" class="week-tab-btn" data-day="5" onclick="selectTaskDay(5)">五</button>
+                <button type="button" id="btn-back-today" class="btn btn-gray" style="padding: 4px 8px; font-size: 0.78rem; display: none;" onclick="jumpToTodayTaskDay()" title="回到今日課表">回今日</button>
+            </div>
+            <div style="display: flex; gap: 5px; margin-bottom: 12px; align-items: center; width:100%; flex-wrap: wrap;">
+                <input type="time" id="taskTime" style="padding:6px; border: 1px solid #ccc; border-radius: 5px; width: 95px;">
+                <input type="text" id="taskName" placeholder="任務名" style="flex: 1; min-width: 80px; padding:6px; border: 1px solid #ccc; border-radius: 5px;">
+                <button class="btn btn-blue" onclick="addTask()">+</button>
+                <button class="btn btn-gray" style="padding: 6px 10px; font-size:0.85rem;" onclick="openWeeklyTasksImportModal()">📥 匯入</button>
+                <button class="btn btn-gray" style="padding: 6px 10px; font-size:0.85rem; color:var(--delete-red);" onclick="clearAllTasks()">🗑️ 清除</button>
+            </div>
+            <ul id="taskList" style="list-style: none; padding: 0; margin: 0; overflow-y: auto; overflow-x: hidden; flex: 1;"></ul>
+        </div>
+
+        <div id="panel-right-lunch" style="display: none; flex-direction: column; flex: 1; min-height: 0;">
+            <div id="panel-right-lunch-container" style="overflow-y: auto; flex: 1; padding-right: 2px;">
+                
+                <div class="lunch-group-box" id="lunch-group-carry" data-group-id="carry">
+                    <div class="lunch-header-row">
+                        <div class="lunch-title-tag" style="background: #2980b9;">🚀 抬餐桶 (共6人)</div>
+                        <div class="lunch-sort-btns">
+                            <button class="lunch-sort-btn" style="background: #2980b9; color: #fff;" onclick="openLunchBlockModal('carry')">⚡ 範圍匯入</button>
+                            <button class="lunch-sort-btn" onclick="moveLunchGroup('carry', 'up')">🔼</button>
+                            <button class="lunch-sort-btn" onclick="moveLunchGroup('carry', 'down')">🔽</button>
+                        </div>
+                    </div>
+                    <div class="lunch-row" data-job="飯盒">
+                        <div class="job-label">飯盒</div>
+                        <div class="lunch-input-wrapper"><input type="text" id="l-carry-1" class="lunch-input" placeholder="座號"></div>
+                    </div>
+                    <div class="lunch-row" data-job="菜桶一">
+                        <div class="job-label">菜桶一</div>
+                        <div class="lunch-input-wrapper"><input type="text" id="l-carry-2" class="lunch-input" placeholder="座號"></div>
+                    </div>
+                    <div class="lunch-row" data-job="菜桶二">
+                        <div class="job-label">菜桶二</div>
+                        <div class="lunch-input-wrapper"><input type="text" id="l-carry-3" class="lunch-input" placeholder="座號"></div>
+                    </div>
+                    <div class="lunch-row" data-job="菜桶三">
+                        <div class="job-label">菜桶三</div>
+                        <div class="lunch-input-wrapper"><input type="text" id="l-carry-4" class="lunch-input" placeholder="座號"></div>
+                    </div>
+                    <div class="lunch-row" data-job="廚餘桶">
+                        <div class="job-label">廚餘桶</div>
+                        <div class="lunch-input-wrapper">
+                            <input type="text" id="l-carry-5" class="lunch-input" placeholder="1人">
+                            <input type="text" id="l-carry-6" class="lunch-input" placeholder="2人">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lunch-group-box" id="lunch-group-serve" data-group-id="serve">
+                    <div class="lunch-header-row">
+                        <div class="lunch-title-tag" style="background: #e67e22;">👨‍🍳 打菜 (共5人)</div>
+                        <div class="lunch-sort-btns">
+                            <button class="lunch-sort-btn" style="background: #e67e22; color: #fff;" onclick="openLunchBlockModal('serve')">⚡ 範圍匯入</button>
+                            <button class="lunch-sort-btn" onclick="moveLunchGroup('serve', 'up')">🔼</button>
+                            <button class="lunch-sort-btn" onclick="moveLunchGroup('serve', 'down')">🔽</button>
+                        </div>
+                    </div>
+                    <div class="lunch-row" data-job="飯">
+                        <div class="job-label">飯</div>
+                        <div class="lunch-input-wrapper"><input type="text" id="l-serve-1" class="lunch-input" placeholder="座號"></div>
+                    </div>
+                    <div class="lunch-row" data-job="菜一">
+                        <div class="job-label">菜一</div>
+                        <div class="lunch-input-wrapper"><input type="text" id="l-serve-2" class="lunch-input" placeholder="座號"></div>
+                    </div>
+                    <div class="lunch-row" data-job="菜二">
+                        <div class="job-label">菜二</div>
+                        <div class="lunch-input-wrapper"><input type="text" id="l-serve-3" class="lunch-input" placeholder="座號"></div>
+                    </div>
+                    <div class="lunch-row" data-job="菜三">
+                        <div class="job-label">菜三</div>
+                        <div class="lunch-input-wrapper"><input type="text" id="l-serve-4" class="lunch-input" placeholder="座號"></div>
+                    </div>
+                    <div class="lunch-row" data-job="湯">
+                        <div class="job-label">湯</div>
+                        <div class="lunch-input-wrapper"><input type="text" id="l-serve-5" class="lunch-input" placeholder="座號"></div>
+                    </div>
+                </div>
+
+                <div class="lunch-group-box" id="lunch-group-clean" data-group-id="clean">
+                    <div class="lunch-header-row">
+                        <div class="lunch-title-tag" style="background: #27ae60;">✨ 餐後衛生復原 (共4人)</div>
+                        <div class="lunch-sort-btns">
+                            <button class="lunch-sort-btn" style="background: #27ae60; color: #fff;" onclick="openLunchBlockModal('clean')">⚡ 範圍匯入</button>
+                            <button class="lunch-sort-btn" onclick="moveLunchGroup('clean', 'up')">🔼</button>
+                            <button class="lunch-sort-btn" onclick="moveLunchGroup('clean', 'down')">🔽</button>
+                        </div>
+                    </div>
+                    <div class="lunch-row" data-job="擦餐車">
+                        <div class="job-label">擦餐車</div>
+                        <div class="lunch-input-wrapper">
+                            <input type="text" id="l-clean-1" class="lunch-input" placeholder="1人">
+                            <input type="text" id="l-clean-2" class="lunch-input" placeholder="2人">
+                        </div>
+                    </div>
+                    <div class="lunch-row" data-job="洗餐具">
+                        <div class="job-label">洗餐具</div>
+                        <div class="lunch-input-wrapper">
+                            <input type="text" id="l-clean-3" class="lunch-input" placeholder="1人">
+                            <input type="text" id="l-clean-4" class="lunch-input" placeholder="2人">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+</main>
+
+
+<!-- V10.6：工具箱、常用工具編排與區網遠端控制 -->
+<div id="v106-toolbox-overlay" class="v106-overlay" onclick="closeV106Toolbox(event)">
+  <section class="v106-dialog v106-toolbox-dialog" role="dialog" aria-modal="true" aria-labelledby="v106-toolbox-title" onclick="event.stopPropagation()">
+    <div class="v106-dialog-head"><div><div class="v106-eyebrow">CLASSROOM TOOLBOX</div><h2 id="v106-toolbox-title">🧰 教室工具箱</h2><p>完整功能仍保留；常用項目可另外釘選到上方工具列。</p></div><button class="v106-close" onclick="closeV106Toolbox()" aria-label="關閉">×</button></div>
+    <div class="v106-toolbox-grid">
+      <div class="v106-tool-group"><h3>🧑‍🏫 課堂核心</h3><div class="v106-tool-buttons" id="v106-tools-core"></div></div>
+      <div class="v106-tool-group"><h3>📢 教學輔助</h3><div class="v106-tool-buttons" id="v106-tools-support"></div></div>
+      <div class="v106-tool-group"><h3>📋 班級流程</h3><div class="v106-tool-buttons" id="v106-tools-class"></div></div>
+    </div>
+    <div class="v106-dialog-foot"><span>工具箱不會刪除或改動原有資料。</span><button class="btn btn-blue" onclick="openV106CommonSettings()">⚙️ 編排上方常用工具</button></div>
+  </section>
+</div>
+<div id="v106-settings-overlay" class="v106-overlay" onclick="closeV106Settings(event)">
+  <section class="v106-dialog v106-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="v106-settings-title" onclick="event.stopPropagation()">
+    <div class="v106-dialog-head"><div><div class="v106-eyebrow">PIN YOUR FAVORITES</div><h2 id="v106-settings-title">⚙️ 常用工具編排</h2><p>勾選要固定在上方的工具，使用上下箭頭調整先後順序。</p></div><button class="v106-close" onclick="closeV106Settings()" aria-label="關閉">×</button></div>
+    <div id="v106-common-tools-list" class="v106-preference-list"></div>
+    <div class="v106-dialog-foot"><span>至少保留一項；設定儲存在這台裝置的瀏覽器。</span><div><button class="btn btn-gray" onclick="resetV106CommonSettings()">恢復預設</button> <button class="btn btn-blue" onclick="saveV106CommonSettings()">完成</button></div></div>
+  </section>
+</div>
+<div id="v106-remote-overlay" class="v106-overlay" onclick="closeV106RemoteModal(event)">
+  <section class="v106-dialog v106-remote-dialog" role="dialog" aria-modal="true" aria-labelledby="v106-remote-title" onclick="event.stopPropagation()">
+    <div class="v106-dialog-head"><div><div class="v106-eyebrow">LOCAL NETWORK CONTROL</div><h2 id="v106-remote-title">📱 手機區網遙控</h2><p>手機與教室電腦連上同一個 Wi-Fi 後，開啟下方連結並輸入配對碼。</p></div><button class="v106-close" onclick="closeV106RemoteModal()" aria-label="關閉">×</button></div>
+    <div id="v106-remote-content" class="v106-remote-content"><div class="v106-remote-loading">正在確認本機遠端服務……</div></div>
+    <div class="v106-remote-note"><strong>提醒：</strong>部分校園 Wi-Fi 會隔離無線用戶端，這種網路設定會阻止手機連到教室電腦。此功能只在區域網路運作，不會把控制權公開到網際網路；請勿設定路由器對外連接埠轉發。</div>
+  </section>
+</div>
+
+<!-- V10.7：畫面配置、介面字級與密度 -->
+<div id="v107-display-overlay" class="v106-overlay" onclick="closeV107DisplaySettings(event)">
+  <section class="v106-dialog v107-display-dialog" role="dialog" aria-modal="true" aria-labelledby="v107-display-title" onclick="event.stopPropagation()">
+    <div class="v106-dialog-head">
+      <div><div class="v106-eyebrow">DISPLAY & WORKSPACE</div><h2 id="v107-display-title">▦ 畫面與介面設定</h2><p>調整可用空間與閱讀大小；不會改動白板字級或班級資料。</p></div>
+      <button class="v106-close" onclick="closeV107DisplaySettings()" aria-label="關閉">×</button>
+    </div>
+    <div class="v107-settings-grid">
+      <section class="v107-setting-card v107-setting-span">
+        <h3>🧭 課堂版面</h3>
+        <p>版面會記住上次選擇；專注投影仍保留主工具列，並提供快速返回入口。</p>
+        <div class="v107-choice-row" id="v107-layout-choices">
+          <button type="button" class="v107-choice-btn" data-layout="standard" onclick="setV107Layout('standard')"><strong>標準教學</strong><small>完整頁首與側欄</small></button>
+          <button type="button" class="v107-choice-btn" data-layout="compact" onclick="setV107Layout('compact')"><strong>課堂精簡</strong><small>縮減留白、收起側欄</small></button>
+          <button type="button" class="v107-choice-btn" data-layout="focus" onclick="setV107Layout('focus')"><strong>專注投影</strong><small>隱藏頁首與側欄</small></button>
+        </div>
+      </section>
+      <section class="v107-setting-card">
+        <h3>🔤 介面字級</h3>
+        <p>只放大常用介面文字，不連帶放大所有間距。</p>
+        <div class="v107-choice-stack" id="v107-font-choices">
+          <button type="button" class="v107-choice-btn" data-font="normal" onclick="setV107Font('normal')">標準</button>
+          <button type="button" class="v107-choice-btn" data-font="large" onclick="setV107Font('large')">大字</button>
+          <button type="button" class="v107-choice-btn" data-font="xlarge" onclick="setV107Font('xlarge')">特大</button>
+        </div>
+      </section>
+      <section class="v107-setting-card">
+        <h3>▤ 介面密度</h3>
+        <p>改變卡片留白與控制項間距，替工作區保留更多高度。</p>
+        <div class="v107-choice-stack" id="v107-density-choices">
+          <button type="button" class="v107-choice-btn" data-density="comfortable" onclick="setV107Density('comfortable')">舒適</button>
+          <button type="button" class="v107-choice-btn" data-density="normal" onclick="setV107Density('normal')">標準</button>
+          <button type="button" class="v107-choice-btn" data-density="compact" onclick="setV107Density('compact')">緊湊</button>
+        </div>
+      </section>
+      <section class="v107-setting-card v107-setting-span">
+        <h3>🪟 畫面空間</h3>
+        <p>將側欄與放大工作視窗集中管理；懸浮加分則維持在頂部，方便隨時開啟。</p>
+        <div class="v107-window-actions">
+          <button type="button" id="sidebar-toggle-btn" class="btn btn-gray" onclick="toggleV106Sidebar()" title="顯示／收起右側課表與午餐工作欄">☷ 側欄</button>
+          <button type="button" id="pts-expand-btn" class="btn btn-gray" onclick="togglePointsExpandMode()" title="隱藏其他主卡片，放大目前工作區">⛶ 放大視窗</button>
+        </div>
+      </section>
+    </div>
+    <div class="v106-dialog-foot"><span id="v107-settings-status">設定會自動儲存在這台裝置。</span><button class="btn btn-gray" onclick="resetV107DisplaySettings()">恢復介面預設</button></div>
+  </section>
+</div>
+<button type="button" id="v107-restore-layout" onclick="restoreV107Layout()" aria-label="離開專注投影版面">↩ 返回一般畫面</button>
+
+<div id="modal-overlay" onclick="closeAllModals()"></div>
+
+<!-- 👥 學生名單匯入視窗 -->
+<div id="roster-import-modal" class="custom-import-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--primary-color);">👥 匯入學生名單與建立加分模塊</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeRosterImportModal()">✕</button>
+    </div>
+
+    <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:10px 12px; border-radius:8px; font-size:0.88rem; color:#1e3a8a; line-height:1.5; margin-bottom:10px;">
+        <strong>💡 支援多種格式（每行一位學生，可直接從 Excel 複製貼上）：</strong><br>
+        • <code>1 王小明</code> 或 <code>1 [Tab] 王小明</code>（自動辨識座號與姓名）<br>
+        • <code>王小明</code>（純姓名時自動依序編配座號 1, 2, 3...）<br>
+        • 亦可使用下方「快速依座號生成」建立純座號名單。
+    </div>
+
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:10px; background:#f8fafc; padding:8px 12px; border-radius:8px; border:1px solid #cbd5e1; flex-wrap:wrap;">
+        <span style="font-weight:bold; font-size:0.9rem;">⚡ 快速生成座號：</span>
+        <input type="number" id="roster-quick-start" value="1" min="1" max="200" style="width:55px; padding:4px; text-align:center; font-weight:bold;"> 號 ～
+        <input type="number" id="roster-quick-end" value="28" min="1" max="200" style="width:55px; padding:4px; text-align:center; font-weight:bold;"> 號
+        <button type="button" class="btn btn-blue" style="padding:5px 12px; font-size:0.85rem;" onclick="fillQuickRosterText()">填入下方框內</button>
+    </div>
+
+    <textarea id="roster-paste-textarea" placeholder="範例：&#10;1	王小明&#10;2	陳小華&#10;3	林美玲" style="width:100%; height:180px; padding:10px; border:2px solid #cbd5e1; border-radius:8px; font-size:0.95rem; resize:vertical; outline:none;"></textarea>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:10px;">
+        <label style="display:flex; align-items:center; gap:6px; font-weight:bold; font-size:0.9rem; color:#334155; cursor:pointer;">
+            <input type="checkbox" id="roster-keep-stars-chk" checked style="width:16px; height:16px; accent-color:var(--accent-color);">
+            若座號相同，保留該座號原有的累計星星數
+        </label>
+        <div style="display:flex; gap:8px;">
+            <button class="btn btn-gray" onclick="closeRosterImportModal()">取消</button>
+            <button class="btn btn-orange" style="padding:8px 18px;" onclick="executeRosterImport()">✅ 建立加分名單</button>
+        </div>
+    </div>
+</div>
+
+<!-- 🏆 一鍵結算視窗 -->
+<div id="settle-modal" class="custom-import-modal" style="width: 680px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--primary-color);">🏆 課堂分數一鍵結算與星星發放</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeSettleModal()">✕</button>
+    </div>
+
+    <div class="settle-rule-box">
+        <div style="font-weight:900; color:var(--primary-color); margin-bottom:6px;">⚙️ 請選擇本節結算原則（可自訂數值）：</div>
+        <label style="display:flex; align-items:center; gap:6px; margin-bottom:8px; cursor:pointer; flex-wrap:wrap;">
+            <input type="radio" name="settle-mode" value="rank" checked onchange="renderSettlePreview()">
+            <span><strong>模式 A（名次門檻制）：</strong>最高分者（大於0分）加 <input type="number" id="sr-rank-top-stars" value="2" min="0" max="20" oninput="renderSettlePreview()"> 顆星；其餘分數 &gt; 0 者加 <input type="number" id="sr-rank-pos-stars" value="1" min="0" max="20" oninput="renderSettlePreview()"> 顆星；分數 &lt; 0 者扣 <input type="number" id="sr-rank-neg-stars" value="1" min="0" max="20" oninput="renderSettlePreview()"> 顆星。</span>
+        </label>
+        <label style="display:flex; align-items:center; gap:6px; cursor:pointer; flex-wrap:wrap;">
+            <input type="radio" name="settle-mode" value="threshold" onchange="renderSettlePreview()">
+            <span><strong>模式 B（分數區間制）：</strong>分數 ≥ <input type="number" id="sr-th-high-score" value="5" oninput="renderSettlePreview()"> 分加 <input type="number" id="sr-th-high-stars" value="2" min="0" max="20" oninput="renderSettlePreview()"> 顆星；分數 ≤ <input type="number" id="sr-th-low-score" value="-1" oninput="renderSettlePreview()"> 分扣 <input type="number" id="sr-th-low-stars" value="1" min="0" max="20" oninput="renderSettlePreview()"> 顆星。</span>
+        </label>
+    </div>
+
+    <div style="font-weight:bold; font-size:0.9rem; color:#475569; margin-bottom:6px;">📋 結算結果即時預覽（確認後課堂分數將歸零，星星將累計保留）：</div>
+    <div style="max-height: 230px; overflow-y: auto; border: 1px solid #cbd5e1; border-radius: 8px;">
+        <table class="settle-preview-table">
+            <thead>
+                <tr>
+                    <th>座號</th>
+                    <th>姓名</th>
+                    <th>本節分數</th>
+                    <th>原有星星</th>
+                    <th>本次增減</th>
+                    <th>結算後星星</th>
+                </tr>
+            </thead>
+            <tbody id="settle-preview-tbody"></tbody>
+        </table>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+        <button class="btn btn-gray" onclick="closeSettleModal()">取消</button>
+        <button class="btn btn-orange" style="padding:9px 20px; font-size:1rem;" onclick="executeClassSettlement()">🎉 確認執行結算並公告 MVP</button>
+    </div>
+</div>
+
+<!-- 👑 本節課程 MVP 公告視窗 -->
+<div id="mvp-celebration-modal">
+    <div class="mvp-crown">👑</div>
+    <div style="font-size:1.25rem; font-weight:bold; color:#fcd34d; letter-spacing:2px;">本節課程最高榮譽</div>
+    <h2 style="margin:6px 0 0 0; font-size:2.3rem; color:#ffffff;">🏆 本節課程 MVP 🏆</h2>
+    <div id="mvp-winners-display" class="mvp-names-box">1號 王小明</div>
+    <div id="mvp-score-subtitle" style="font-size:1.2rem; color:#e2e8f0; margin-bottom:18px; font-weight:bold;">本節最高得分：12 分</div>
+    <button class="btn btn-orange" style="padding:10px 32px; font-size:1.15rem; border-radius:999px;" onclick="closeMvpModal()">👏 太棒了！關閉公告</button>
+</div>
+
+<!-- 🎁 批次匯入獎品視窗 -->
+<div id="rewards-import-modal" class="custom-import-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--primary-color);">🎁 批次匯入獎品清單</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeRewardsImportModal()">✕</button>
+    </div>
+
+    <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:10px 12px; border-radius:8px; font-size:0.88rem; color:#1e3a8a; line-height:1.55; margin-bottom:10px;">
+        <strong>💡 支援 Excel 複製貼上或手動輸入（每行一項獎品）：</strong><br>
+        • 不限量個人獎品：<code>免寫生字一次 [Tab] 8</code><br>
+        • <strong>限量個人獎品</strong>（第3欄填寫數量）：<code>跟老師換座位 [Tab] 12 [Tab] 2</code>（限量 2 個）<br>
+        • 團體集氣獎品：<code>全班下去運動 [Tab] 12 [Tab] 團體</code>（無數量上限）
+    </div>
+
+    <textarea id="rewards-paste-textarea" placeholder="範例：&#10;免寫生字一次	8&#10;午餐優先打菜券	5	3&#10;跟老師換座位一週	12	2&#10;全班下去運動一節課	12	團體" style="width:100%; height:170px; padding:10px; border:2px solid #cbd5e1; border-radius:8px; font-size:0.95rem; resize:vertical; outline:none;"></textarea>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:10px;">
+        <label style="display:flex; align-items:center; gap:6px; font-weight:bold; font-size:0.9rem; color:#334155; cursor:pointer;">
+            <input type="checkbox" id="rewards-overwrite-chk" style="width:16px; height:16px; accent-color:var(--accent-color);">
+            覆蓋現有全部獎品（不勾選則追加至現有清單）
+        </label>
+        <div style="display:flex; gap:8px;">
+            <button class="btn btn-gray" onclick="closeRewardsImportModal()">取消</button>
+            <button class="btn btn-orange" style="padding:8px 18px;" onclick="executeRewardsImport()">✅ 確認匯入獎品</button>
+        </div>
+    </div>
+</div>
+
+<!-- ➕ 新增／編輯獎品視窗 -->
+<div id="single-reward-modal" class="custom-import-modal" style="width: 460px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 id="sr-modal-title" style="margin:0; color:var(--primary-color);">➕ 新增獎品項目</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeSingleRewardModal()">✕</button>
+    </div>
+    <input type="hidden" id="sr-edit-id" value="">
+    <div style="display:flex; flex-direction:column; gap:10px; font-weight:bold;">
+        <div>
+            <label style="display:block; margin-bottom:4px; font-size:0.9rem;">獎品名稱：</label>
+            <input type="text" id="sr-item-name" placeholder="例如：免寫作業券、全班下去運動" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.95rem;">
+        </div>
+        <div>
+            <label style="display:block; margin-bottom:4px; font-size:0.9rem;">兌換所需星星（每人價格）：</label>
+            <input type="number" id="sr-item-price" value="10" min="1" max="999" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.95rem;">
+        </div>
+        <div>
+            <label style="display:block; margin-bottom:4px; font-size:0.9rem;">獎品類型：</label>
+            <select id="sr-item-type" onchange="onRewardTypeSelectChange()" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.95rem; font-weight:bold;">
+                <option value="individual">👤 個人獎品（兌換產生票券，可設定限量）</option>
+                <option value="group">👥 團體共同獎品（全班每人出星一次，無數量限制）</option>
+            </select>
+        </div>
+        <div id="sr-stock-config-box" style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; display:flex; flex-direction:column; gap:8px;">
+            <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.9rem; color:#1e293b;">
+                <input type="checkbox" id="sr-is-limited" onchange="onRewardLimitedToggle()" style="width:16px; height:16px; accent-color:var(--accent-color);">
+                設定可兌換限量（售罄後變灰無法兌換，需老師補貨）
+            </label>
+            <div id="sr-stock-inputs" style="display:none; gap:10px; align-items:center;">
+                <div style="flex:1;">
+                    <label style="display:block; font-size:0.82rem; color:#475569;">補貨上限數量：</label>
+                    <input type="number" id="sr-max-stock" value="3" min="1" max="999" style="width:100%; padding:6px; border:1.5px solid #cbd5e1; border-radius:6px;">
+                </div>
+                <div style="flex:1;">
+                    <label style="display:block; font-size:0.82rem; color:#475569;">目前剩餘數量：</label>
+                    <input type="number" id="sr-cur-stock" value="3" min="0" max="999" style="width:100%; padding:6px; border:1.5px solid #cbd5e1; border-radius:6px;">
+                </div>
+            </div>
+        </div>
+        <div>
+            <label style="display:block; margin-bottom:4px; font-size:0.9rem;">獎品說明（選填）：</label>
+            <input type="text" id="sr-item-desc" placeholder="例如：限抵用乙項平時作業" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.92rem;">
+        </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-gray" onclick="closeSingleRewardModal()">取消</button>
+        <button id="sr-submit-btn" class="btn btn-orange" onclick="saveSingleReward()">✅ 新增獎品</button>
+    </div>
+</div>
+
+
+<!-- 🎓 學生兌獎與理財操作鎖視窗 -->
+<div id="student-pwd-modal" class="custom-import-modal" style="width: 390px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:#1d4ed8;">🎓 學生兌獎與理財解鎖</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeStudentPwdModal()">✕</button>
+    </div>
+    <div style="font-size:0.9rem; color:#475569; margin-bottom:10px; line-height:1.5;">
+        解鎖後可操作：<strong>購買商品、簽訂定存、領取定存本利、申購基金、購買樂透</strong>（防止誤觸）。
+    </div>
+    <input type="password" id="student-pwd-verify-input" placeholder="請輸入學生操作密碼" onkeydown="if(event.key==='Enter') submitStudentPwdLogin()" style="width:100%; padding:10px 12px; border:2px solid #93c5fd; border-radius:8px; font-size:1.15rem; letter-spacing:3px; outline:none;">
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn btn-gray" onclick="closeStudentPwdModal()">取消</button>
+        <button class="btn btn-blue" style="padding:8px 18px;" onclick="submitStudentPwdLogin()">🔓 確認解鎖</button>
+    </div>
+</div>
+
+<!-- 🎰 樂透彩球跳動開獎舞台 -->
+<div id="lottery-draw-stage-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 id="lotto-stage-title" style="margin:0; color:#fde047; font-size:1.45rem;">🎰 班級幸運樂透・現場開獎轉播</h3>
+        <button id="lotto-stage-close-btn" class="btn btn-gray" style="padding:6px 14px; display:none;" onclick="closeLotteryStageModal()">✕ 關閉舞台</button>
+    </div>
+    <div id="lotto-stage-status" style="text-align:center; font-weight:900; font-size:1.2rem; color:#93c5fd;">
+        🎱 彩球池高速攪拌中，準備揭曉中獎名單...
+    </div>
+    <div id="lotto-drum-box" class="lotto-drum-box"></div>
+    <div id="lotto-reveal-list" style="display:flex; flex-direction:column; gap:8px; max-height:280px; overflow-y:auto; font-size:1.05rem;"></div>
+</div>
+
+<!-- 🔐 教師密碼遮罩登入視窗 -->
+<div id="admin-pwd-modal" class="custom-import-modal" style="width: 390px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--primary-color);">🔐 教師後台驗證登入</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeAdminPwdModal()">✕</button>
+    </div>
+    <div style="font-size:0.9rem; color:#475569; margin-bottom:10px; line-height:1.5;">
+        登入後可使用：<strong>星星兌換調整、票券核銷、商品補貨、定存方案設定、基金結算與樂透開獎</strong>。
+    </div>
+    <input type="password" id="admin-pwd-verify-input" placeholder="請輸入教師密碼" onkeydown="if(event.key==='Enter') submitAdminPwdLogin()" style="width:100%; padding:10px 12px; border:2px solid #cbd5e1; border-radius:8px; font-size:1.15rem; letter-spacing:3px; outline:none;">
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn btn-gray" onclick="closeAdminPwdModal()">取消</button>
+        <button class="btn btn-purple" style="padding:8px 18px;" onclick="submitAdminPwdLogin()">🔓 確認登入</button>
+    </div>
+</div>
+
+<!-- 👥 團體獎品參與明細專用視窗 -->
+<div id="group-contrib-modal" class="custom-import-modal" style="width: 580px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="gc-modal-title" style="margin:0; color:var(--primary-color);">👥 團體獎品集氣明細</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeGroupContribModal()">✕</button>
+    </div>
+    <input type="hidden" id="gc-reward-id" value="">
+    <div id="gc-summary-bar" style="background:#eff6ff; border:1px solid #bfdbfe; padding:10px 14px; border-radius:10px; font-weight:bold; color:#1e3a8a; margin-bottom:12px;"></div>
+    <div style="display:flex; gap:12px; flex-wrap:wrap; max-height:340px; overflow-y:auto;">
+        <div style="flex:1; min-width:220px; background:#f0fdf4; border:1.5px solid #86efac; border-radius:10px; padding:10px;">
+            <div id="gc-done-header" style="font-weight:900; color:#15803d; margin-bottom:8px; border-bottom:1px solid #bbf7d0; padding-bottom:4px;">✅ 已出星參與 (0人)</div>
+            <div id="gc-done-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+        <div style="flex:1; min-width:220px; background:#fffbeb; border:1.5px solid #fde047; border-radius:10px; padding:10px;">
+            <div id="gc-pending-header" style="font-weight:900; color:#b45309; margin-bottom:8px; border-bottom:1px solid #fef08a; padding-bottom:4px;">⏳ 尚未出星 (0人)</div>
+            <div id="gc-pending-list" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+        </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; flex-wrap:wrap; gap:8px;">
+        <button type="button" class="btn btn-red" style="font-size:0.86rem;" onclick="resetGroupContribFromModal()">🔄 重置集氣進度（開啟新一輪）</button>
+        <button type="button" class="btn btn-blue" style="padding:7px 20px;" onclick="closeGroupContribModal()">關閉視窗</button>
+    </div>
+</div>
+
+<!-- 🏅 新增／設定稱號視窗 -->
+<div id="title-creator-modal" class="custom-import-modal" style="width: 540px; max-height: 90vh; overflow-y: auto;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--primary-color);">🏅 新增稱號與獲得條件</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeTitleCreatorModal()">✕</button>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px; font-weight:bold;">
+        <div style="display:flex; gap:8px;">
+            <div style="width:74px;">
+                <label style="display:block; margin-bottom:4px; font-size:0.88rem;">圖示：</label>
+                <input type="text" id="tc-icon" value="🏅" maxlength="4" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:1.15rem; text-align:center;">
+            </div>
+            <div style="flex:1;">
+                <label id="tc-name-label" style="display:block; margin-bottom:4px; font-size:0.88rem;">稱號名稱：</label>
+                <input type="text" id="tc-name" placeholder="例如：摘星達人 #4、三冠王" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.95rem;">
+            </div>
+        </div>
+
+        <!-- 精選預設小圖案自選區 -->
+        <div style="background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:10px; padding:8px 10px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                <span style="font-size:0.82rem; color:#475569;">🎨 精選成就小圖案（點擊一鍵套用，或於上方自行輸入）：</span>
+            </div>
+            <div id="tc-icon-palette" style="display:flex; flex-wrap:wrap; gap:5px; max-height:112px; overflow-y:auto;">
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('⭐')" title="星星">⭐</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🌟')" title="閃耀之星">🌟</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('💫')" title="眩星">💫</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('✨')" title="光芒">✨</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🏅')" title="獎牌">🏅</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🎖️')" title="勳章">🎖️</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🏆')" title="獎盃">🏆</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('👑')" title="皇冠">👑</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('💎')" title="鑽石">💎</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🔥')" title="烈焰">🔥</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('⚡')" title="閃電">⚡</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🚀')" title="火箭">🚀</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('📚')" title="書本">📚</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('✏️')" title="鉛筆">✏️</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🧠')" title="智慧">🧠</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🎯')" title="精準">🎯</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🛡️')" title="守護盾">🛡️</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('⚔️')" title="雙劍">⚔️</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🐉')" title="神龍">🐉</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🦅')" title="雄鷹">🦅</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🦁')" title="雄獅">🦁</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🦄')" title="獨角獸">🦄</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🛒')" title="購物車">🛒</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🛍️')" title="購物袋">🛍️</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('💰')" title="錢袋">💰</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🎁')" title="禮物">🎁</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🌠')" title="流星">🌠</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('☄️')" title="彗星">☄️</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('💥')" title="爆炸">💥</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🌑')" title="黑洞新月">🌑</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🦥')" title="樹懶">🦥</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('💤')" title="打瞌睡">💤</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🍀')" title="幸運草">🍀</button>
+                <button type="button" class="icon-picker-chip" onclick="selectTitleIcon('🌈')" title="彩虹">🌈</button>
+            </div>
+        </div>
+
+        <!-- 系列成就開關與階數設定 -->
+        <div style="background:#f8fafc; border:1.5px solid #cbd5e1; border-radius:10px; padding:10px 12px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; font-size:0.92rem; color:#1e293b;">
+                <input type="checkbox" id="tc-is-series" onchange="onTitleSeriesToggle()" style="width:17px; height:17px; cursor:pointer;">
+                <span>📚 設定成「系列成就」（自動產生 #1、#2… 並依階數自動升級稀有度顏色）</span>
+            </label>
+            <div id="tc-series-config" style="display:none; margin-top:10px; padding-top:10px; border-top:1px dashed #cbd5e1;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                    <label style="font-size:0.86rem; color:#334155;">系列任務總階數：</label>
+                    <input type="number" id="tc-series-count" value="3" min="2" max="10" onchange="renderTitleSeriesInputs()" style="width:75px; padding:6px 8px; border:1.5px solid #94a3b8; border-radius:6px; font-weight:bold;">
+                    <span style="font-size:0.8rem; color:#64748b;">（2～10 階，越後面稀有度越高）</span>
+                </div>
+                <div id="tc-series-rows" style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;"></div>
+            </div>
+        </div>
+
+        <div id="tc-single-rarity-row" style="display:flex; gap:8px; align-items:flex-end;">
+            <div style="flex:1;">
+                <label style="display:block; margin-bottom:4px; font-size:0.88rem;">✨ 稱號稀有度（自動套用對應配色與光澤）：</label>
+                <select id="tc-rarity" onchange="onTitleRarityChange()" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.92rem; font-weight:bold;">
+                    <option value="common">⚪ 普通（入門階段・青灰綠）</option>
+                    <option value="rare" selected>🔵 稀有（進階階段・寶石藍）</option>
+                    <option value="epic">🟣 史詩（高難度階段・幻紫光）</option>
+                    <option value="legendary">🟡 傳說（巔峰成就・鎏金漸層）</option>
+                    <option value="mythic">🔴 神話（極限／星隕成就・熾紅框）</option>
+                    <option value="custom">🎨 自訂顏色</option>
+                </select>
+            </div>
+            <div style="width:65px;">
+                <label style="display:block; margin-bottom:4px; font-size:0.88rem;">徽章色：</label>
+                <input type="color" id="tc-color" value="#2563eb" oninput="document.getElementById('tc-rarity').value='custom'" style="width:100%; height:38px; border:none; background:none; cursor:pointer; padding:0;">
+            </div>
+        </div>
+
+        <div>
+            <label style="display:block; margin-bottom:4px; font-size:0.88rem;">獲得方式（自動偵測條件或手動頒發）：</label>
+            <select id="tc-cond-type" onchange="onTitleCondTypeChange()" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.92rem; font-weight:bold;">
+                <option value="mvp_streak">👑 連續獲得本節 MVP 達 N 次（自動解鎖）</option>
+                <option value="no_change_streak">🦥 連續 N 次結算星星均未改變（自動解鎖）</option>
+                <option value="redeem_count">🛍️ 累計兌換獎品達 N 次（自動解鎖）</option>
+                <option value="stars_reach">⭐ 持有星星數量達到 N 顆（自動解鎖）</option>
+                <option value="stars_below">☄️ 持有星星數量低於／達到 -N 顆（自動解鎖）</option>
+                <option value="manual">🎖️ 教師手動頒發（自訂榮譽條件）</option>
+            </select>
+        </div>
+
+        <div id="tc-target-row">
+            <label style="display:block; margin-bottom:4px; font-size:0.88rem;">條件門檻數值（N）：</label>
+            <input type="number" id="tc-target-val" value="3" min="-9999" max="9999" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.95rem;">
+        </div>
+
+        <div>
+            <label style="display:block; margin-bottom:4px; font-size:0.88rem;">獲得方式說明文字：</label>
+            <input type="text" id="tc-desc" placeholder="例如：連續三次結算獲得本節 MVP（留白則依條件自動產生）" style="width:100%; padding:8px; border:1.5px solid #cbd5e1; border-radius:8px; font-size:0.92rem;">
+        </div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-gray" onclick="closeTitleCreatorModal()">取消</button>
+        <button id="tc-submit-btn" class="btn btn-orange" onclick="createNewTitleDefinition()">✅ 建立稱號</button>
+    </div>
+</div>
+
+<!-- 🎖️ 頒發稱號給學生視窗 -->
+<div id="title-assign-modal" class="custom-import-modal" style="width: 500px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 id="title-assign-modal-title" style="margin:0; color:var(--primary-color);">🎖️ 頒發／管理稱號持有者</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeTitleAssignModal()">✕</button>
+    </div>
+    <input type="hidden" id="title-assign-target-id">
+    <div id="title-assign-desc" style="font-size:0.9rem; color:#475569; margin-bottom:10px; background:#f8fafc; padding:8px 12px; border-radius:8px; border:1px solid #e2e8f0;"></div>
+    <div id="title-assign-students-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(135px, 1fr)); gap:8px; max-height:280px; overflow-y:auto; padding:4px;"></div>
+    <div style="display:flex; justify-content:flex-end; margin-top:14px;">
+        <button class="btn btn-blue" style="padding:8px 20px;" onclick="closeTitleAssignModal()">完成關閉</button>
+    </div>
+</div>
+
+<!-- 💾 備份與還原視窗 -->
+<div id="points-backup-modal" class="custom-import-modal" style="width: 540px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--primary-color);">💾 加分與星星資料備份／還原</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closePointsBackupModal()">✕</button>
+    </div>
+
+	<div style="background:#f8fafc; border:1px solid #cbd5e1; padding:12px; border-radius:10px; margin-bottom:12px;">
+        <div style="font-weight:bold; color:var(--primary-color); margin-bottom:6px;">📤 匯出備份檔案（不影響預設下載路徑）</div>
+        <div id="backup-dir-status" style="font-size:0.86rem; color:#0369a1; background:#e0f2fe; padding:6px 10px; border-radius:6px; margin-bottom:10px; font-weight:bold;">
+            📁 尚未指定專用備份資料夾
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <button class="btn btn-green" style="flex:1;" onclick="pickBackupDirectory()">📁 指定／變更雲端資料夾</button>
+            <button id="btn-save-to-dir" class="btn btn-orange" style="flex:1.2; display:none;" onclick="saveBackupToDesignatedDir()">⚡ 一鍵存入指定資料夾</button>
+        </div>
+        <button class="btn btn-gray" style="width:100%; font-size:0.85rem;" onclick="downloadPointsBackup()">⬇️ 改用瀏覽器一般下載 (.json)</button>
+    </div>
+
+    <div style="background:#eff6ff; border:1px solid #bfdbfe; padding:12px; border-radius:10px; margin-bottom:12px;">
+        <div style="font-weight:bold; color:#1e3a8a; margin-bottom:6px;">🧰 完整工具備份（V10.5 起提供）</div>
+        <div style="font-size:0.86rem; color:#1e40af; line-height:1.55; margin-bottom:9px;">一次備份加分資料、學生存摺、白板文字與手繪筆跡、每週流程、主題及其他本機設定。適合版本更新或更換電腦時使用。</div>
+        <button class="btn btn-blue" style="width:100%; margin-bottom:8px;" onclick="downloadFullClassroomBackup()">📦 匯出完整工具備份 (.json)</button>
+        <input type="file" id="full-classroom-backup-input" accept=".json,application/json" style="width:100%; padding:6px; background:#fff; border:1px solid #bfdbfe; border-radius:6px;" onchange="restoreFullClassroomBackup(event)">
+    </div>
+
+    <div style="background:#fff7ed; border:1px solid #fed7aa; padding:12px; border-radius:10px; margin-bottom:12px;">
+        <div style="font-weight:bold; color:#9a3412; margin-bottom:6px;">📥 載入還原備份檔案</div>
+        <div style="font-size:0.88rem; color:#7c2d12; margin-bottom:10px;">選擇先前下載的備份檔（.json），載入後將覆蓋目前的加分與星星資料。</div>
+        <input type="file" id="points-backup-file-input" accept=".json,application/json" style="width:100%; padding:6px; background:#fff; border:1px solid #cbd5e1; border-radius:6px;" onchange="restorePointsFromFile(event)">
+    </div>
+
+    <div style="background:#f1f5f9; border:1px solid #cbd5e1; padding:10px 12px; border-radius:10px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <span style="font-weight:bold; font-size:0.88rem; color:#334155;">🎓 學生操作密碼：<input type="password" id="new-student-pwd-input" placeholder="新學生密碼" style="width:105px; padding:4px 6px; border:1px solid #93c5fd; border-radius:6px;"> <button class="btn btn-blue" style="padding:4px 10px; font-size:0.82rem; margin-right:8px;" onclick="updateStudentFinancePassword()">更新學生密碼</button> 🔐 教師密碼（預設 ■■■■■■）：</span>
+        <div style="display:flex; gap:6px;">
+            <input type="password" id="new-star-pwd-input" placeholder="輸入新密碼" style="width:120px; padding:5px 8px; border:1px solid #94a3b8; border-radius:6px;">
+            <button class="btn btn-purple" style="padding:5px 12px; font-size:0.85rem;" onclick="updateStarAdminPassword()">更新密碼</button>
+        </div>
+    </div>
+
+    <div style="background:#fef2f2; border:1.5px solid #fecaca; padding:12px; border-radius:10px;">
+        <div style="font-weight:bold; color:#b91c1c; margin-bottom:6px;">🗑️ 清空資料與班級切換（建議先執行上方備份）</div>
+        <div style="font-size:0.85rem; color:#7f1d1d; margin-bottom:10px;">更換新班級或測試完畢時，可選擇僅清空學生名單，或徹底重置全部資料。</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-orange" style="flex:1; font-size:0.86rem;" onclick="clearStudentsOnly()">👤 清空學生名單與公會紀錄（保留獎品與個人稱號）</button>
+            <button type="button" class="btn btn-red" style="flex:1; font-size:0.86rem;" onclick="resetAllPointsSystemData()">⚠️ 清空全部加分系統資料</button>
+        </div>
+    </div>
+</div>
+
+<!-- 原有排程、午餐與匯入視窗 -->
+<div id="manager-modal">
+    <h3 style="margin-top: 0;">📅 白板換頁排程</h3>
+    <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 15px;">
+        時間：<input type="time" id="newNoteTime"><br><br>
+        內容：<textarea id="newNoteContent" style="width:100%; height:80px; padding:10px;"></textarea>
+        <button class="btn btn-blue" style="width:100%; margin-top:10px;" onclick="addScheduledNote()">加入排程</button>
+    </div>
+    <div id="managerList" style="overflow-y:auto; flex:1; border:1px solid #eee; padding:5px; max-height: 250px;"></div>
+    <div style="text-align: right; margin-top: 15px;"><button class="btn btn-gray" onclick="closeManager()">關閉</button></div>
+</div>
+
+<div id="lunch-modal">
+    <h3 id="lunch-modal-title" style="margin-top:0; color:var(--primary-color);">模組範圍快速填入</h3>
+    <input type="hidden" id="lunch-modal-target-group">
+    
+    <div id="lunch-counter-badge">預計填入人數：0 人 / 可用工作格：0 格</div>
+    
+    <div class="lunch-modal-row">
+        <div class="row-label">起始座號：</div>
+        <input type="number" id="lm-start-num" value="1" min="1" max="500" oninput="onLunchModalRangeChange()">
+    </div>
+    <div class="lunch-modal-row">
+        <div class="row-label">結束座號：</div>
+        <input type="number" id="lm-end-num" value="15" min="1" max="500" oninput="onLunchModalRangeChange()">
+    </div>
+    
+    <div id="lm-dynamic-skips-container" style="width:100%; display:flex; flex-direction:column;"></div>
+    <div id="lm-dynamic-jobs-container" style="width:100%; display:flex; flex-direction:column;"></div>
+    
+    <div style="text-align: right; margin-top: 20px; display:flex; gap:10px;">
+        <button class="btn btn-gray" style="flex:1;" onclick="closeLunchModal()">取消</button>
+        <button class="btn btn-blue" style="flex:1.5;" onclick="executeLunchBlockImport()">確認批次匯入</button>
+    </div>
+</div>
+
+<div id="weekly-import-modal" class="custom-import-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--primary-color);">📥 批次匯入流程任務（支援週一～週五整表貼上）</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeWeeklyTasksImportModal()">✕</button>
+    </div>
+
+    <div style="display:flex; gap:6px; margin-bottom:12px; background:#f1f5f9; padding:4px; border-radius:8px;">
+        <button type="button" id="wi-mode-week-btn" class="btn btn-active" style="flex:1; font-size:0.88rem;" onclick="switchWeeklyImportTab('week')">📊 整週 15 欄 Excel 一次貼上（週一～週五）</button>
+        <button type="button" id="wi-mode-single-btn" class="btn btn-gray" style="flex:1; font-size:0.88rem;" onclick="switchWeeklyImportTab('single')">📝 僅匯入目前分頁（<span id="wi-single-day-label">禮拜一</span>）</button>
+    </div>
+
+    <div id="wi-hint-week" style="background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; padding:10px 12px; border-radius:8px; font-size:0.88rem; line-height:1.5; margin-bottom:10px;">
+        <strong>💡 操作方式：</strong>直接在 Excel 框選「禮拜一 ～ 禮拜五」的 <strong>15 欄作息表</strong>（每 3 欄為一天：<code>時 | 分 | 內容</code>），按 <code>Ctrl+C</code> 複製後貼入下方文字框即可！系統會自動忽略標題列與空白時段。
+    </div>
+    <div id="wi-hint-single" style="display:none; background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; padding:10px 12px; border-radius:8px; font-size:0.88rem; line-height:1.5; margin-bottom:10px;">
+        <strong>💡 操作方式：</strong>從 Excel 複製單日的 3 欄資料（<code>時 | 分 | 內容</code>）或 2 欄資料（<code>時間 | 內容</code>），貼入下方即可更新該日行程。
+    </div>
+
+    <textarea id="wi-paste-textarea" placeholder="請在此按 Ctrl+V 貼上從 Excel 複製的表格內容..." style="width:100%; height:200px; padding:10px; border:2px solid #cbd5e1; border-radius:8px; font-family:monospace; font-size:0.92rem; resize:vertical; outline:none;"></textarea>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:10px;">
+        <label style="display:flex; align-items:center; gap:6px; font-weight:bold; font-size:0.9rem; color:#334155; cursor:pointer;">
+            <input type="checkbox" id="wi-overwrite-chk" checked style="width:16px; height:16px; accent-color:var(--accent-color);">
+            覆蓋原有對應星期的舊行程（建議勾選）
+        </label>
+        <div style="display:flex; gap:8px;">
+            <button class="btn btn-gray" onclick="closeWeeklyTasksImportModal()">取消</button>
+            <button class="btn btn-orange" style="padding:8px 18px;" onclick="executeWeeklyTasksImport()">✅ 確認解析並匯入</button>
+        </div>
+    </div>
+</div>
+
+<div id="td-import-modal" class="custom-import-modal">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h3 style="margin:0; color:var(--primary-color);">📆 批次快速匯入倒數日</h3>
+        <button class="btn btn-gray" style="padding:4px 10px;" onclick="closeTargetDaysImportModal()">✕</button>
+    </div>
+
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; padding:10px 12px; border-radius:8px; font-size:0.88rem; color:#334155; line-height:1.55; margin-bottom:10px;">
+        <strong>💡 支援多種格式（每行一筆，可直接從 Excel 複製兩欄貼上）：</strong><br>
+        • <code>2026/10/15 [Tab] 第一次定期評量</code> 或 <code>2026-11-20 校慶運動會</code><br>
+        • <code>校外教學 [Tab] 2026/12/05</code>（名稱在前、日期在後也能自動辨識）<br>
+        • <code>12/25 聖誕節同樂會</code>（省略年份時自動帶入最近一次的該日期）
+    </div>
+
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px; flex-wrap:wrap; background:#f1f5f9; padding:8px 12px; border-radius:8px;">
+        <span style="font-weight:bold; font-size:0.9rem; color:var(--primary-color);">🎨 卡片配色方式：</span>
+        <select id="td-import-color-mode" style="flex:1; min-width:200px; padding:6px 10px; border-radius:6px; border:1px solid #cbd5e1; font-weight:bold; font-size:0.9rem;">
+            <option value="smart">✨ 智慧關鍵字＋自動輪替（段考紅、活動橘、出遊綠，其餘輪替）</option>
+            <option value="cycle">🌈 依序自動輪替 5 種主題色</option>
+            <option value="current">🎯 全部套用目前選定的主題色</option>
+        </select>
+    </div>
+
+    <textarea id="td-paste-textarea" placeholder="範例：&#10;2026/10/15	第一次段考&#10;2026/11/14	校慶運動會&#10;2026/12/18	校外教學" style="width:100%; height:180px; padding:10px; border:2px solid #cbd5e1; border-radius:8px; font-size:0.95rem; resize:vertical; outline:none;"></textarea>
+
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+        <button class="btn btn-gray" onclick="closeTargetDaysImportModal()">取消</button>
+        <button class="btn btn-orange" style="padding:8px 18px;" onclick="executeTargetDaysImport()">✅ 確認匯入倒數日</button>
+    </div>
+</div>
+
+<script src="scripts/01-classroom-core.js"></script>
+<script src="scripts/02-navigation-remote.js"></script>
+
+
+<script src="scripts/03-layout-preferences.js"></script>
+
+
+<script src="scripts/04-teaching-mode-compat.js"></script>
+
+
+
+
+
+<!-- 🎰 加分區塊內建拉霸機抽籤視窗 (V10.9) -->
+<div id="pts-lottery-modal" role="dialog" aria-modal="true" aria-labelledby="pts-lotto-title">
+    <div class="pts-lotto-header">
+        <h3 id="pts-lotto-title" class="pts-lotto-title">🎰 課堂拉霸機抽籤</h3>
+        <button type="button" class="btn btn-gray" style="padding:5px 12px;" onclick="closePointsLotteryModal()">✕ 關閉</button>
+    </div>
+
+    <div class="pts-lotto-controls">
+        <div class="pts-lotto-ctrl-group">
+            <label style="display:inline-flex; align-items:center; gap:6px;">
+                抽取人數：
+                <input type="number" id="pts-lotto-count" value="1" min="1" max="12">
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:6px;">
+                抽籤模式：
+                <select id="pts-lotto-mode" onchange="onPointsLotteryModeChange()">
+                    <option value="no_repeat">抽後不放回（避免重複）</option>
+                    <option value="allow_repeat">可重複抽取（全班皆可再抽）</option>
+                </select>
+            </label>
+            <span id="pts-lotto-pool-badge" style="color:#86efac; font-size:0.88rem;">剩餘可抽：0 人</span>
+        </div>
+        <div class="pts-lotto-ctrl-group">
+            <button type="button" id="pts-lotto-reset-btn" class="btn btn-gray" style="padding:5px 11px; font-size:0.84rem;" onclick="resetPointsLotteryPool()">🔄 重置名單池</button>
+        </div>
+    </div>
+
+    <div id="pts-lotto-announcement" class="pts-lotto-announcement">
+        設定人數與模式後，點擊下方「🎰 啟動拉霸抽籤」開始滾動！
+    </div>
+
+    <div id="pts-lotto-stage" class="pts-lotto-stage"></div>
+
+    <div class="pts-lotto-footer">
+        <div style="font-size:0.85rem; color:#cbd5e1; font-weight:bold;">
+            💡 每次加減分級距沿用主畫面設定：<span style="color:#fde047;">±<span class="step-label">1</span> 分</span>（抽中後可直接點擊卡片按鈕加扣分）
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="pts-lotto-spin-btn" class="btn pts-lottery-btn" style="padding:10px 26px; font-size:1.1rem;" onclick="startPointsSlotLottery()">🎰 啟動拉霸抽籤</button>
+        </div>
+    </div>
+</div>
+
+<script src="scripts/05-lottery-tools.js"></script>
+
+<script src="scripts/06-guild-core.js"></script>
+
+<script src="scripts/07-guild-rpg-pvp.js"></script>
+<script src="scripts/08-guild-war.js"></script>
+
+</body>
+</html>
